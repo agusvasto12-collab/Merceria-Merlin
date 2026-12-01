@@ -1,0 +1,80 @@
+<footer class="border-t border-violeta-100 bg-white">
+  <div class="container-page py-12 sm:py-16">
+    <div class="grid gap-10 md:grid-cols-[1.5fr_1fr_1fr]">
+      <div>
+        <a
+          href="/"
+          class="inline-block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violeta-400 focus-visible:ring-offset-2"
+          aria-label="Ir al inicio"
+        >
+          <%- include('./logo') %>
+        </a>
+        <p class="mt-5 max-w-sm text-sm leading-relaxed text-violeta-900/60">
+          Lanas, hilos, agujas y artículos de mercería en <%= site.location %>. Estamos preparando el
+          catálogo digital para que puedas conocer todo lo que tenemos.
+        </p>
+        <p class="mt-4 inline-flex items-center gap-2 rounded-full bg-lila-50 px-3 py-1.5 text-xs font-medium text-violeta-800">
+          <span class="h-2 w-2 rounded-full bg-malva-400"></span>
+          Sitio en construcción
+        </p>
+      </div>
+
+      <div>
+        <h2 class="text-sm font-semibold text-violeta-900">Categorías</h2>
+        <ul class="mt-4 space-y-2.5 text-sm">
+          <% categories.forEach((category) => { %>
+          <li>
+            <a
+              href="/categoria/<%= category.slug %>"
+              class="text-violeta-900/60 transition hover:text-violeta-900"
+            >
+              <%= category.name %>
+            </a>
+          </li>
+          <% }) %>
+        </ul>
+      </div>
+
+      <div>
+        <h2 class="text-sm font-semibold text-violeta-900">El sitio</h2>
+        <ul class="mt-4 space-y-2.5 text-sm">
+          <li>
+            <a href="/" class="text-violeta-900/60 transition hover:text-violeta-900">Inicio</a>
+          </li>
+          <li>
+            <a href="/buscar" class="text-violeta-900/60 transition hover:text-violeta-900">Buscar</a>
+          </li>
+          <% if (instagramUrl) { %>
+          <li>
+            <a
+              href="<%= instagramUrl %>"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-violeta-900/60 transition hover:text-violeta-900"
+            >
+              Instagram
+            </a>
+          </li>
+          <% } %>
+          <% if (whatsappUrl) { %>
+          <li>
+            <a
+              href="<%= whatsappUrl %>"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-violeta-900/60 transition hover:text-violeta-900"
+            >
+              WhatsApp
+            </a>
+          </li>
+          <% } %>
+        </ul>
+      </div>
+    </div>
+
+    <div class="mt-10 flex flex-col gap-2 border-t border-violeta-50 pt-6 text-xs text-violeta-900/45 sm:flex-row sm:items-center sm:justify-between">
+      <p>© <%= year %> <%= site.fullName %></p>
+      <p><%= site.location %></p>
+    </div>
+  </div>
+</footer>

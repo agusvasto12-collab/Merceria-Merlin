@@ -1,0 +1,194 @@
+<section class="relative overflow-hidden bg-gradient-to-b from-lila-100 via-lila-50 to-crema">
+  <div class="pointer-events-none absolute -left-24 top-20 h-64 w-64 rounded-full bg-malva-200/30 blur-3xl" aria-hidden="true"></div>
+  <div class="pointer-events-none absolute -right-24 bottom-0 h-72 w-72 rounded-full bg-violeta-200/30 blur-3xl" aria-hidden="true"></div>
+
+  <div class="container-page relative grid gap-12 py-14 lg:grid-cols-[1.05fr_.95fr] lg:items-center lg:gap-14 lg:py-20">
+    <div class="min-w-0">
+      <p class="eyebrow inline-flex items-center gap-2 rounded-full bg-white/70 px-3 py-1.5 ring-1 ring-violeta-100">
+        <span class="h-1.5 w-1.5 rounded-full bg-malva-500"></span>
+        Mercería &amp; lanera · Castelar
+      </p>
+
+      <h1 class="mt-6 text-balance text-4xl font-semibold leading-[1.05] tracking-tight text-violeta-900 sm:text-5xl lg:text-6xl">
+        Lanas, hilos y todo lo que tu próximo proyecto necesita.
+      </h1>
+
+      <p class="mt-5 max-w-xl text-pretty text-base leading-relaxed text-violeta-900/65 sm:text-lg">
+        Estamos preparando el catálogo digital de Merlin para que puedas conocer nuestras variedades,
+        colores y precios desde donde estés.
+      </p>
+
+      <div class="mt-8 flex flex-wrap items-center gap-3">
+        <a href="#categorias" class="btn btn-primary">Explorar categorías</a>
+        <% if (whatsappUrl) { %>
+        <a href="<%= whatsappUrl %>" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
+          Consultar por WhatsApp
+        </a>
+        <% } else { %>
+        <a href="#destacados" class="btn btn-secondary">Ver destacados</a>
+        <% } %>
+      </div>
+
+      <ul class="mt-9 flex flex-wrap gap-x-6 gap-y-3 text-sm text-violeta-900/60">
+        <% ['Variedades y colores', 'Precios claros', 'Consultas directas'].forEach((item) => { %>
+        <li class="inline-flex items-center gap-2">
+          <span class="inline-flex h-5 w-5 items-center justify-center rounded-full bg-white text-malva-600 ring-1 ring-malva-100">
+            <%- include('../partials/icon', { name: 'check', className: 'h-3 w-3', strokeWidth: 2 }) %>
+          </span>
+          <%= item %>
+        </li>
+        <% }) %>
+      </ul>
+    </div>
+
+    <div class="relative mx-auto w-full min-w-0 max-w-lg lg:max-w-none">
+      <div class="absolute -inset-6 rounded-[3rem] bg-gradient-to-tr from-malva-200/50 via-lila-200/60 to-violeta-200/50 blur-2xl" aria-hidden="true"></div>
+      <div class="relative overflow-hidden rounded-[2.5rem] bg-white/70 p-2.5 shadow-[0_30px_80px_-40px_rgba(63,45,92,0.5)] ring-1 ring-white/70">
+        <img src="/img/hero.svg" alt="" width="800" height="800" class="h-auto w-full max-w-full rounded-[2rem]" />
+      </div>
+      <div class="absolute -bottom-3 left-4 rounded-2xl bg-white/90 px-4 py-3 shadow-lg ring-1 ring-violeta-100 backdrop-blur sm:left-6">
+        <p class="text-[10px] font-semibold uppercase tracking-[0.16em] text-malva-600">Muy pronto</p>
+        <p class="mt-0.5 text-sm font-medium text-violeta-900">Catálogo completo online</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="categorias" class="py-16 sm:py-20">
+  <div class="container-page">
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div class="max-w-2xl">
+        <p class="eyebrow">Categorías</p>
+        <h2 class="mt-3 text-balance text-3xl font-semibold tracking-tight text-violeta-900 sm:text-4xl">
+          Explorá por categoría
+        </h2>
+        <p class="mt-3 text-violeta-900/60">
+          Todo lo que necesitás para tejer, coser y crear, organizado para encontrarlo fácil.
+        </p>
+      </div>
+      <p class="hidden text-sm text-violeta-900/45 sm:block"><%= categories.length %> categorías</p>
+    </div>
+
+    <div class="mt-9 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
+      <% categories.forEach((category) => { %>
+      <a
+        href="/categoria/<%= category.slug %>"
+        class="group card flex flex-col p-5 transition duration-200 hover:-translate-y-1 hover:shadow-[0_24px_50px_-30px_rgba(72,50,108,0.55)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violeta-400"
+      >
+        <span class="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-malva-100 to-lila-200 text-violeta-700 transition group-hover:from-malva-200 group-hover:to-lila-300">
+          <%- include('../partials/icon', { name: category.icon, className: 'h-6 w-6' }) %>
+        </span>
+        <h3 class="mt-4 text-lg font-semibold text-violeta-900"><%= category.name %></h3>
+        <p class="mt-1 text-sm leading-relaxed text-violeta-900/60"><%= category.description %></p>
+        <span class="mt-auto inline-flex items-center gap-1.5 pt-4 text-sm font-semibold text-malva-700">
+          Ver categoría
+          <span class="transition group-hover:translate-x-0.5">
+            <%- include('../partials/icon', { name: 'arrow', className: 'h-4 w-4' }) %>
+          </span>
+        </span>
+      </a>
+      <% }) %>
+    </div>
+  </div>
+</section>
+
+<section id="destacados" class="border-y border-violeta-50 bg-white py-16 sm:py-20">
+  <div class="container-page">
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div class="max-w-2xl">
+        <p class="eyebrow">Destacados</p>
+        <h2 class="mt-3 text-balance text-3xl font-semibold tracking-tight text-violeta-900 sm:text-4xl">
+          Una selección para inspirarte
+        </h2>
+        <p class="mt-3 text-violeta-900/60">
+          Muy pronto vas a poder ver acá una selección de nuestros productos favoritos, renovada en cada temporada.
+        </p>
+      </div>
+      <span class="inline-flex w-fit items-center gap-2 rounded-full bg-lila-50 px-3 py-1.5 text-xs font-medium text-violeta-800">
+        <span class="h-2 w-2 rounded-full bg-malva-400"></span>
+        Próximamente
+      </span>
+    </div>
+
+    <div class="mt-9 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+      <% for (let index = 0; index < 4; index += 1) { %>
+      <%- include('../partials/product-placeholder') %>
+      <% } %>
+    </div>
+  </div>
+</section>
+
+<section class="py-16 sm:py-20">
+  <div class="container-page">
+    <div class="grid gap-10 lg:grid-cols-[.9fr_1.1fr] lg:items-center">
+      <div>
+        <p class="eyebrow">Cómo funciona</p>
+        <h2 class="mt-3 text-balance text-3xl font-semibold tracking-tight text-violeta-900 sm:text-4xl">
+          Sin carrito, sin vueltas.
+        </h2>
+        <p class="mt-4 max-w-lg leading-relaxed text-violeta-900/60">
+          Merlin es un catálogo para mirar con calma. Cuando encuentres algo que te guste, nos escribís
+          y te contamos disponibilidad, colores y formas de entrega.
+        </p>
+        <p class="mt-5 inline-flex items-center gap-2 rounded-full bg-lila-50 px-3 py-1.5 text-xs font-medium text-violeta-800">
+          <span class="h-2 w-2 rounded-full bg-malva-400"></span>
+          El catálogo todavía se está preparando
+        </p>
+      </div>
+
+      <ol class="grid gap-3 sm:grid-cols-3">
+        <li class="rounded-2xl bg-white p-5 ring-1 ring-violeta-100">
+          <span class="font-display text-2xl text-malva-400">01</span>
+          <h3 class="mt-2 text-base font-semibold text-violeta-900">Recorré el catálogo</h3>
+          <p class="mt-1 text-sm leading-relaxed text-violeta-900/55">
+            Filtrá por categoría, color o precio.
+          </p>
+        </li>
+        <li class="rounded-2xl bg-white p-5 ring-1 ring-violeta-100">
+          <span class="font-display text-2xl text-malva-400">02</span>
+          <h3 class="mt-2 text-base font-semibold text-violeta-900">Elegí lo que te gusta</h3>
+          <p class="mt-1 text-sm leading-relaxed text-violeta-900/55">
+            Mirá fotos, variantes y características.
+          </p>
+        </li>
+        <li class="rounded-2xl bg-white p-5 ring-1 ring-violeta-100">
+          <span class="font-display text-2xl text-malva-400">03</span>
+          <h3 class="mt-2 text-base font-semibold text-violeta-900">Consultá por WhatsApp</h3>
+          <p class="mt-1 text-sm leading-relaxed text-violeta-900/55">
+            Te respondemos con disponibilidad y precios.
+          </p>
+        </li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="pb-16 sm:pb-20">
+  <div class="container-page">
+    <div class="relative overflow-hidden rounded-[2.5rem] bg-violeta-900 px-6 py-12 text-white sm:px-10 lg:px-14 lg:py-16">
+      <div class="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-malva-500/20 blur-2xl" aria-hidden="true"></div>
+      <div class="pointer-events-none absolute -bottom-24 left-1/3 h-64 w-64 rounded-full bg-violeta-400/20 blur-2xl" aria-hidden="true"></div>
+
+      <div class="relative max-w-2xl">
+        <p class="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-malva-100">
+          <%- include('../partials/icon', { name: 'sparkles', className: 'h-4 w-4' }) %>
+          Temporada
+        </p>
+        <h2 class="mt-5 text-balance text-3xl font-semibold text-white sm:text-4xl">
+          Invierno, Navidad y fechas especiales.
+        </h2>
+        <p class="mt-4 max-w-xl text-white/70">
+          Muy pronto vas a encontrar acá las colecciones de la temporada, con los productos y colores
+          elegidos para cada momento del año.
+        </p>
+        <a
+          href="#categorias"
+          class="mt-7 inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-violeta-900 transition hover:bg-malva-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-violeta-900"
+        >
+          Ver categorías
+          <%- include('../partials/icon', { name: 'arrow', className: 'h-4 w-4' }) %>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>

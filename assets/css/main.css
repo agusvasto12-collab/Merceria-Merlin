@@ -1,0 +1,108 @@
+@import "tailwindcss";
+
+/* Archivos donde Tailwind busca las clases usadas. */
+@source "../../src/views";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Fraunces", ui-serif, Georgia, "Times New Roman", serif;
+
+  --color-crema: #fdfbfd;
+  --color-ink: #2e2437;
+
+  --color-malva-50: #fdf5fa;
+  --color-malva-100: #f9e8f2;
+  --color-malva-200: #f2cfe3;
+  --color-malva-300: #e6aacd;
+  --color-malva-400: #d481b1;
+  --color-malva-500: #bd6296;
+  --color-malva-600: #a14a7b;
+  --color-malva-700: #843a65;
+  --color-malva-800: #6b3153;
+  --color-malva-900: #592b47;
+
+  --color-violeta-50: #f6f3fb;
+  --color-violeta-100: #ede7f7;
+  --color-violeta-200: #dcd0ee;
+  --color-violeta-300: #c1ade0;
+  --color-violeta-400: #a184cf;
+  --color-violeta-500: #8463bb;
+  --color-violeta-600: #6c4ba1;
+  --color-violeta-700: #5a3d85;
+  --color-violeta-800: #4b346e;
+  --color-violeta-900: #3f2d5c;
+
+  --color-lila-50: #faf7fd;
+  --color-lila-100: #f3edf9;
+  --color-lila-200: #e8dcf3;
+  --color-lila-300: #d8c7e9;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-crema font-sans text-ink antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display;
+  }
+
+  /* Alpine oculta los elementos hasta que termina de inicializar. */
+  [x-cloak] {
+    display: none !important;
+  }
+
+  ::selection {
+    background-color: var(--color-malva-200);
+    color: var(--color-violeta-900);
+  }
+}
+
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-semibold transition duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violeta-500 focus-visible:ring-offset-2;
+  }
+
+  .btn-primary {
+    @apply bg-violeta-700 text-white shadow-lg shadow-violeta-900/15 hover:-translate-y-0.5 hover:bg-violeta-800;
+  }
+
+  .btn-secondary {
+    @apply bg-white text-violeta-800 ring-1 ring-violeta-200 hover:bg-lila-100;
+  }
+
+  .btn-ghost {
+    @apply text-violeta-800 hover:bg-lila-100;
+  }
+
+  .nav-link {
+    @apply text-sm font-medium text-violeta-900/70 transition hover:text-violeta-900;
+  }
+
+  .card {
+    @apply rounded-3xl bg-white shadow-[0_18px_40px_-30px_rgba(72,50,108,0.45)] ring-1 ring-violeta-900/5;
+  }
+
+  .eyebrow {
+    @apply text-xs font-semibold uppercase tracking-[0.18em] text-malva-600;
+  }
+
+  .field {
+    @apply w-full rounded-full border border-violeta-200 bg-white py-2.5 pl-11 pr-4 text-sm text-ink placeholder:text-violeta-900/40 focus:border-violeta-400 focus:outline-none focus:ring-2 focus:ring-violeta-200;
+  }
+
+  .skip-link {
+    @apply sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-violeta-800 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white;
+  }
+}

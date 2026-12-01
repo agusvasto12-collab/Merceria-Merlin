@@ -1,0 +1,17 @@
+<%
+  const iconName = typeof name !== 'undefined' ? name : 'lanas';
+  const iconClass = typeof className !== 'undefined' ? className : 'h-6 w-6';
+  const iconStroke = typeof strokeWidth !== 'undefined' ? strokeWidth : 1.6;
+%>
+<svg
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="<%= iconStroke %>"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="<%= iconClass %>"
+  aria-hidden="true"
+>
+  <%- icons[iconName] || icons.lanas %>
+</svg>

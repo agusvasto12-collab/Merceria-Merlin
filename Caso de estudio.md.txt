@@ -1,0 +1,291 @@
+# Caso de estudio
+
+## Desarrollo de un catálogo digital para Merlin Mercería \& Lanera
+
+### 1\. Descripción del negocio
+
+Merlin Mercería \& Lanera es un comercio dedicado a la venta de productos de mercería y lanas. Cuenta con una amplia variedad de artículos destinados a tejidos, costura, manualidades y actividades relacionadas.
+
+Entre sus productos se encuentran diferentes tipos de lanas, hilos, agujas, botones, cierres, cintas, elásticos, accesorios y otros artículos de mercería.
+
+El negocio tiene una importante variedad de lanas, con distintos modelos, materiales, grosores y colores. También comercializa productos que se venden bajo diferentes modalidades, como ovillos, madejas por de peso y artículos fraccionados por metro.
+
+Actualmente, se busca ampliar la presencia digital del comercio mediante una página web que permita mostrar los productos, sus características y sus precios, facilitando que los clientes puedan conyocer la oferta del negocio y comunicarse directamente para realizar consultas.
+
+### 2\. Problemática
+
+Debido a la variedad de productos que ofrece el comercio, puede resultar difícil para los clientes conocer todos los artículos disponibles, sus características, modelos, colores y precios sin acercarse personalmente al local o comunicarse con el negocio.
+
+Además, los productos pueden cambiar según la temporada. Por ejemplo, durante Navidad pueden tener mayor protagonismo las cintas y los artículos navideños, mientras que durante el invierno pueden destacarse las lanas y los productos relacionados con el tejido.
+
+Por este motivo, surge la necesidad de desarrollar un catálogo digital que permita organizar y presentar los productos de una manera clara, visual y actualizada.
+
+El sistema también deberá facilitar la administración del catálogo, permitiendo modificar la información sin necesidad de intervenir directamente en el código de la aplicación.
+
+### 3\. Objetivo general
+
+Desarrollar una aplicación web para Merlin Mercería \& Lanera que funcione como catálogo digital de productos, permitiendo a los clientes consultar artículos, fotografías, características, variantes y precios, y facilitando la comunicación con el comercio mediante WhatsApp.
+
+Además, deberá contar con un panel administrativo privado que permita gestionar los productos y actualizar el contenido de la página.
+
+### 4\. Objetivos específicos
+
+- Crear un catálogo digital organizado por categorías y subcategorías.
+- Permitir la búsqueda de productos mediante nombres, marcas, características y descripciones.
+- Mostrar fotografías de los productos y sus diferentes variantes.
+- Presentar claramente los precios y las unidades de comercialización.
+- Facilitar la consulta de productos mediante un acceso directo a WhatsApp.
+- Incorporar una sección de productos destacados y novedades.
+- Permitir la actualización manual y la programación de publicaciones de temporada.
+- Desarrollar un panel administrativo privado para gestionar el contenido.
+- Mantener una identidad visual relacionada con la imagen del comercio.
+- Adaptar la aplicación a dispositivos móviles y computadoras.
+
+### 5\. Alcance del sistema
+
+El proyecto contempla el desarrollo de dos partes principales:
+
+**5.1. Catálogo público**
+
+Será la parte visible para todos los visitantes. Permitirá recorrer las categorías, consultar productos, visualizar fotografías, seleccionar variantes, conocer precios y acceder al contacto comercial.
+
+**5.2. Panel administrativo**
+
+Será una sección privada destinada exclusivamente al administrador del comercio. Permitirá gestionar los productos, las categorías, las fotografías, los precios, las publicaciones y el contenido destacado de la página principal.
+
+En esta primera versión se contará con una única cuenta de administrador. Los clientes no necesitarán registrarse ni iniciar sesión.
+
+### 6\. Actores del sistema
+
+**Cliente o visitante**
+
+Es la persona que ingresa a la página para consultar los productos del comercio. Podrá:
+
+- Navegar por el catálogo.
+- Consultar categorías y subcategorías.
+- Buscar productos.
+- Aplicar filtros.
+- Ver fotografías, descripciones y características.
+- Consultar precios y variantes.
+- Visualizar productos relacionados.
+- Acceder al WhatsApp del comercio.
+- Visitar las redes sociales.
+
+**Administrador**
+
+Es la persona autorizada para gestionar el catálogo. En la primera versión habrá una sola cuenta administrativa.
+
+Podrá:
+
+- Iniciar sesión en el panel privado.
+- Agregar nuevos productos.
+- Editar productos existentes.
+- Eliminar u ocultar publicaciones.
+- Modificar precios y descripciones.
+- Cargar y quitar fotografías.
+- Crear y modificar categorías.
+- Administrar variantes y colores.
+- Seleccionar productos destacados.
+- Gestionar publicaciones de temporada.
+
+### 7\. Requisitos funcionales
+
+**RF01. Visualización del catálogo**
+
+El sistema deberá permitir que cualquier visitante consulte los productos publicados.
+
+**RF02. Organización por categorías**
+
+Los productos deberán estar organizados en categorías y, cuando corresponda, subcategorías. Algunos ejemplos son Lanas, Hilos, Agujas, Cintas, Botones y Accesorios.
+
+**RF03. Buscador general**
+
+El sistema deberá contar con un buscador que permita encontrar productos por nombre, marca, tipo, material, grosor, medida y descripción.
+
+Por ejemplo, al buscar «lana gruesa», deberán aparecer los productos cuya información contenga esa característica.
+
+**RF04. Filtros**
+
+El catálogo deberá permitir filtrar los resultados según las características de los productos, como categoría, marca, tipo, color y otras propiedades relevantes.
+
+**RF05. Ficha individual de producto**
+
+Cada producto deberá contar con una ficha propia que incluya:
+
+- Nombre.
+- Categoría.
+- Marca, cuando corresponda.
+- Descripción.
+- Características técnicas.
+- Precio.
+- Unidad de venta.
+- Fotografías.
+- Variantes disponibles.
+
+**RF06. Galería de fotografías**
+
+El sistema deberá permitir asociar varias fotografías a un mismo producto. También deberá permitir cargar imágenes específicas para sus variantes, como los distintos colores de una lana.
+
+**RF07. Variantes de productos**
+
+Se deberán contemplar diferentes variantes, como colores, modelos, tamaños y medidas.
+
+Por ejemplo, al ingresar a un modelo de lana, el cliente podrá seleccionar los colores disponibles y visualizar la fotografía correspondiente.
+
+**RF08. Administración de precios**
+
+El sistema deberá permitir establecer precios según el producto y su modalidad de comercialización.
+
+Se contemplarán las siguientes modalidades:
+
+- Por unidad u ovillo.
+- Por cada 100 gramos.
+- Por metro.
+
+El precio deberá mostrarse siempre acompañado de su unidad correspondiente.
+
+En el caso de las madejas, se deberá mostrar el precio por cada 100 gramos. Cuando se conozca el peso de una madeja específica, se podrá calcular su importe correspondiente.
+
+Los productos que tengan variantes del mismo modelo compartirán un precio general, como sucede con los distintos colores de una misma lana. Se podrán contemplar excepciones cuando un producto requiera precios particulares.
+
+**RF09. Productos relacionados**
+
+Cada ficha podrá mostrar otros artículos relacionados o complementarios.
+
+Por ejemplo, una lana podrá tener asociadas agujas recomendadas para tejerla. El administrador podrá seleccionar manualmente estos productos.
+
+**RF10. Productos destacados**
+
+La página principal deberá contar con una sección para mostrar productos seleccionados por el administrador.
+
+**RF11. Contenido de temporada**
+
+El administrador podrá modificar las secciones destacadas según la época del año, incorporando productos y títulos relacionados con distintas temporadas.
+
+También se deberá contemplar la posibilidad de programar publicaciones para una fecha y hora determinadas.
+
+**RF12. Contacto mediante WhatsApp**
+
+La aplicación deberá contar con un botón flotante de WhatsApp, visible permanentemente en todas las secciones de la página.
+
+Al seleccionarlo, deberá abrir directamente WhatsApp con el número del comercio, sin generar un mensaje automático.
+
+**RF13. Redes sociales**
+
+La página deberá contar con accesos a las redes sociales del negocio, principalmente Instagram. Se podrá contemplar Facebook en el futuro.
+
+**RF14. Inicio de sesión administrativo**
+
+El panel administrativo deberá estar protegido mediante usuario y contraseña. Solamente el administrador autorizado podrá ingresar.
+
+**RF15. Gestión de productos**
+
+Desde el panel administrativo se deberá poder:
+
+- Crear productos.
+- Modificar información.
+- Cambiar precios.
+- Agregar o quitar fotografías.
+- Administrar variantes.
+- Asociar productos relacionados.
+- Publicar, ocultar o eliminar productos.
+
+**RF16. Gestión de categorías**
+
+El administrador podrá crear, modificar y eliminar categorías y subcategorías.
+
+**RF17. Persistencia de información**
+
+Los datos del catálogo deberán almacenarse de forma permanente en una base de datos, de manera que permanezcan disponibles después de cerrar la aplicación o finalizar una sesión.
+
+Las fotografías deberán almacenarse mediante un servicio de almacenamiento de archivos, conservando sus referencias dentro de la información del catálogo.
+
+### 8\. Requisitos no funcionales
+
+**RNF01. Diseño adaptable**
+
+La aplicación deberá funcionar correctamente en computadoras, tablets y teléfonos celulares.
+
+**RNF02. Identidad visual**
+
+El diseño deberá respetar la identidad del comercio, tomando como referencia los colores rosa malva, violeta, lila y blanco presentes en su logo.
+
+**RNF03. Experiencia de usuario**
+
+La navegación deberá ser sencilla, intuitiva y ordenada, facilitando que los clientes encuentren los productos sin dificultades.
+
+**RNF04. Presentación visual**
+
+Se deberán utilizar fotografías de buena calidad, una distribución clara de los productos y una interfaz moderna y profesional.
+
+**RNF05. Seguridad**
+
+El acceso al panel administrativo deberá estar protegido. Los visitantes no deberán tener permisos para modificar la información del catálogo.
+
+**RNF06. Rendimiento**
+
+La aplicación deberá procurar tiempos de carga adecuados, especialmente en dispositivos móviles y al visualizar fotografías.
+
+**RNF07. Mantenimiento**
+
+La estructura del sistema deberá permitir realizar modificaciones y agregar nuevas funcionalidades en futuras versiones.
+
+### 9\. Estructura visual de la aplicación
+
+La página principal tendrá un diseño moderno, organizado y relacionado con la identidad visual de Merlin Mercería \& Lanera.
+
+Se contemplan los siguientes elementos:
+
+- Encabezado con logo y buscador general.
+- Menú de navegación por categorías.
+- Imagen o banner principal.
+- Secciones visuales de categorías.
+- Productos destacados.
+- Novedades y publicaciones de temporada.
+- Acceso a Instagram.
+- Botón flotante de WhatsApp.
+
+El catálogo tendrá tarjetas de productos con fotografías, nombres y precios.
+
+Al seleccionar un producto, el visitante accederá a una ficha detallada con galería de imágenes, variantes seleccionables, descripción, características, recomendaciones y productos relacionados.
+
+### 10\. Administración del contenido
+
+El panel administrativo permitirá modificar el contenido de la página sin necesidad de editar archivos de programación.
+
+Se contará con una sección para administrar los productos y otra para gestionar los elementos destacados de la página principal.
+
+Los cambios guardados deberán reflejarse en el catálogo público.
+
+También se podrá preparar contenido para fechas futuras, permitiendo programar la publicación de determinadas secciones o productos.
+
+### 11\. Funcionalidades excluidas de la primera versión
+
+Para mantener el alcance del proyecto enfocado en el catálogo digital, no se contemplarán inicialmente las siguientes funcionalidades:
+
+- Control de stock.
+- Recuento de existencias.
+- Registro de ventas.
+- Sistema de caja.
+- Carrito de compras.
+- Pagos online.
+- Registro o inicio de sesión de clientes.
+- Gestión de pedidos y envíos.
+
+La disponibilidad de los productos será consultada directamente por los clientes mediante WhatsApp.
+
+### 12\. Posibles mejoras futuras
+
+En futuras versiones se podrán analizar nuevas funcionalidades según las necesidades del comercio, como la incorporación de más cuentas administrativas, nuevas herramientas de comunicación o mejoras en la presentación del catálogo.
+
+Estas mejoras no forman parte del alcance inicial.
+
+### 13\. Resultado esperado
+
+Se espera obtener una aplicación web moderna, visualmente atractiva y funcional, que permita a Merlin Mercería \& Lanera contar con un catálogo digital organizado y fácil de administrar.
+
+Los clientes podrán conocer los productos, consultar sus características y precios, explorar sus variantes y comunicarse directamente con el comercio.
+
+Por su parte, el administrador contará con herramientas para mantener actualizada la información y adaptar la página a las distintas temporadas del año.
+
+El proyecto también permitirá aplicar y profundizar conocimientos de desarrollo de software mediante el diseño, programación, implementación, pruebas y publicación de una aplicación web real.

@@ -1,0 +1,126 @@
+<header
+  x-data="{ open: false }"
+  @keydown.escape.window="open = false"
+  class="sticky top-0 z-40"
+>
+  <!-- Barra superior -->
+  <div class="bg-violeta-900 text-white">
+    <div class="container-page flex h-9 items-center justify-between gap-4 text-[11px]">
+      <p class="inline-flex items-center gap-1.5 text-white/75">
+        <%- include('./icon', { name: 'pin', className: 'h-3.5 w-3.5' }) %>
+        <span><%= site.location %></span>
+      </p>
+      <p class="hidden text-white/60 sm:block">Catálogo digital en construcción</p>
+    </div>
+  </div>
+
+  <!-- Encabezado principal -->
+  <div class="border-b border-violeta-100 bg-white/90 backdrop-blur-md">
+    <div class="container-page">
+      <div class="flex h-16 items-center gap-3 sm:h-20 sm:gap-4">
+        <a
+          href="/"
+          class="shrink-0 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violeta-400 focus-visible:ring-offset-2"
+          aria-label="Ir al inicio"
+        >
+          <%- include('./logo') %>
+        </a>
+
+        <div class="hidden flex-1 justify-center px-4 md:flex">
+          <div class="w-full max-w-md">
+            <%- include('./search-form', { idSuffix: 'desktop', query: '' }) %>
+          </div>
+        </div>
+
+        <div class="ml-auto flex items-center gap-1 md:ml-0">
+          <% if (instagramUrl) { %>
+          <a
+            href="<%= instagramUrl %>"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex h-10 w-10 items-center justify-center rounded-full text-violeta-800 transition hover:bg-lila-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violeta-400"
+            aria-label="Instagram de Merlin"
+          >
+            <%- include('./icon', { name: 'instagram', className: 'h-5 w-5' }) %>
+          </a>
+          <% } %>
+
+          <button
+            type="button"
+            @click="open = !open"
+            :aria-expanded="open.toString()"
+            :aria-label="open ? 'Cerrar menú de categorías' : 'Abrir menú de categorías'"
+            aria-controls="menu-movil"
+            class="inline-flex h-10 w-10 items-center justify-center rounded-full text-violeta-900 transition hover:bg-lila-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violeta-400 lg:hidden"
+          >
+            <span x-show="!open">
+              <%- include('./icon', { name: 'menu', className: 'h-5 w-5' }) %>
+            </span>
+            <span x-show="open" x-cloak>
+              <%- include('./icon', { name: 'close', className: 'h-5 w-5' }) %>
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Buscador en celular -->
+      <div class="pb-3 md:hidden">
+        <%- include('./search-form', { idSuffix: 'movil', query: '' }) %>
+      </div>
+
+      <!-- Categorías en computadora -->
+      <nav aria-label="Categorías" class="hidden lg:block">
+        <ul class="flex items-center gap-6 overflow-x-auto border-t border-violeta-50 py-3">
+          <li>
+            <a
+              href="/"
+              class="nav-link whitespace-nowrap <%= currentPath === '/' ? 'text-violeta-900' : '' %>"
+            >
+              Inicio
+            </a>
+          </li>
+          <% categories.forEach((category) => { %>
+          <li>
+            <a
+              href="/categoria/<%= category.slug %>"
+              class="nav-link whitespace-nowrap <%= currentPath === '/categoria/' + category.slug ? 'text-violeta-900' : '' %>"
+            >
+              <%= category.name %>
+            </a>
+          </li>
+          <% }) %>
+        </ul>
+      </nav>
+    </div>
+  </div>
+
+  <!-- Menú desplegable en celular -->
+  <div id="menu-movil" x-show="open" x-cloak x-transition.opacity.duration.150ms class="lg:hidden">
+    <div class="max-h-[calc(100vh-7rem)] overflow-y-auto border-b border-violeta-100 bg-white shadow-xl shadow-violeta-900/5">
+      <nav class="container-page py-5" aria-label="Categorías en celular">
+        <p class="eyebrow">Categorías</p>
+        <ul class="mt-3 grid gap-1">
+          <% categories.forEach((category) => { %>
+          <li>
+            <a
+              href="/categoria/<%= category.slug %>"
+              class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-violeta-900 transition hover:bg-lila-100"
+            >
+              <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-lila-100 text-violeta-700">
+                <%- include('./icon', { name: category.icon, className: 'h-5 w-5' }) %>
+              </span>
+              <%= category.name %>
+              <span class="ml-auto text-violeta-300">
+                <%- include('./icon', { name: 'arrow', className: 'h-4 w-4' }) %>
+              </span>
+            </a>
+          </li>
+          <% }) %>
+        </ul>
+        <p class="mt-4 rounded-2xl bg-lila-50 px-4 py-3 text-xs leading-relaxed text-violeta-900/60">
+          Estamos preparando el catálogo. Muy pronto vas a poder ver todos los productos.
+        </p>
+      </nav>
+    </div>
+  </div>
+</header>
