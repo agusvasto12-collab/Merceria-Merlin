@@ -38,5 +38,10 @@
     "concurrently": "^10.0.7",
     "prisma": "^7.10.1",
     "tailwindcss": "^4.3.5"
+  },
+  "overrides": {
+    "@prisma/config": {
+      "effect": "3.22.5"
+    }
   }
 }
