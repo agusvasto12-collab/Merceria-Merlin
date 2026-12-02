@@ -8,6 +8,7 @@ node_modules/
 
 # Archivos generados
 src/public/css/main.css
+src/generated/
 *.log
 
 # Sistema
