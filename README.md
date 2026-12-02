@@ -2,9 +2,9 @@
 
 Sitio web del catálogo digital de Merlin, mercería y lanera de Castelar, Buenos Aires.
 
-> **Estado:** etapa 2 de 8 — base de datos diseñada, migrada y con datos de prueba.
-> El catálogo público todavía no lee de la base: eso se conecta en la etapa 3.
-> Tampoco existe todavía el panel administrativo.
+> **Estado:** etapa 3 de 8 — catálogo público conectado a Neon.
+> Las categorías, los productos, el buscador, los destacados y el banner ya se leen de la
+> base de datos. Tampoco existe todavía el panel administrativo.
 
 ## Qué incluye el proyecto
 
@@ -30,6 +30,17 @@ Sitio web del catálogo digital de Merlin, mercería y lanera de Castelar, Bueno
 - Banner y secciones destacadas con fechas de publicación.
 - Seed con categorías y productos ficticios para probar todo.
 - Scripts para migrar, sembrar y abrir Prisma Studio.
+
+### Etapa 3
+
+- Categorías del menú, el inicio y el footer leídas de PostgreSQL.
+- Página de categoría con sus productos, subcategorías y migas de pan.
+- Página de detalle de producto con galería, atributos, variantes y relacionados.
+- Buscador que consulta nombre, descripción, marca, material, medida y variantes.
+- Secciones destacadas y banner principal con vigencia por fecha.
+- Reglas de visibilidad: lo oculto no aparece en el sitio ni por URL directa.
+- Precios en pesos argentinos con variantes que heredan el precio base.
+- Estados vacíos para categorías sin productos y búsquedas sin resultados.
 
 ## Tecnologías
 
@@ -68,12 +79,50 @@ npm run dev
 
 Abrí <http://localhost:3001>.
 
+> Desde la etapa 3 el sitio **necesita la base de datos para arrancar**. Si `DATABASE_URL` falta
+> o Neon no responde, las páginas muestran el error 500 en lugar de un catálogo vacío.
+
 `npm run dev` levanta dos procesos en paralelo:
 
 1. El servidor con recarga automática (`tsx watch`).
 2. Tailwind en modo observación, que regenera el CSS al guardar una vista.
 
 Si el CSS no aparece, asegurate de que `npm run dev` esté corriendo o ejecutá `npm run build`.
+
+### Abrir desde el celular en la red local
+
+El servidor escucha en todas las interfaces locales porque `app.listen(env.port)` no fija un
+host. Para entrar desde un celular conectado a la misma red Wi-Fi:
+
+1. En la PC, averiguá la IPv4 con `ipconfig` o:
+
+   ```powershell
+   Get-NetIPConfiguration |
+     Where-Object { $_.IPv4Address -and $_.NetAdapter.Status -eq 'Up' } |
+     Select-Object InterfaceAlias, @{n='IPv4';e={$_.IPv4Address.IPAddress}}
+   ```
+
+2. Desde el celular abrí `http://TU_IP_LOCAL:3001`, por ejemplo
+   `http://192.168.1.46:3001`.
+3. No uses `localhost` en el celular: `localhost` siempre apunta al propio teléfono.
+
+Si el celular no puede conectarse, probablemente Windows Firewall esté bloqueando el puerto.
+Permití Node.js solo en la red privada, o creá una regla limitada a la subred local desde una
+terminal **como administrador**:
+
+```powershell
+New-NetFirewallRule -DisplayName "Merlin catálogo local (3001)" `
+  -Direction Inbound -Protocol TCP -LocalPort 3001 `
+  -Action Allow -Profile Any -RemoteAddress LocalSubnet
+```
+
+Esa regla no abre el puerto a Internet: solo acepta equipos de la misma subred. Para quitarla:
+
+```powershell
+Remove-NetFirewallRule -DisplayName "Merlin catálogo local (3001)"
+```
+
+No hace falta abrir puertos en el router ni usar la IP pública.
 
 ### Scripts disponibles
 
@@ -108,22 +157,26 @@ merlin/
 ├─ prisma.config.ts             # Configuración del CLI de Prisma
 ├─ src/
 │  ├─ server.js                 # Arranca el servidor HTTP
-│  ├─ app.js                    # Configura Express, seguridad y rutas
+│  ├─ app.js                    # Configura Express, seguridad, navegación y rutas
 │  ├─ config/env.js             # Lee y valida las variables de entorno
-│  ├─ lib/prisma.js             # Cliente único de Prisma + Neon
+│  ├─ lib/
+│  │  ├─ prisma.js              # Cliente único de Prisma + Neon
+│  │  └─ format.js              # Precios, modalidades y rangos
 │  ├─ data/
-│  │  ├─ site.js                # Contenido provisorio de la etapa 1
+│  │  ├─ catalog.js             # Consultas públicas y reglas de visibilidad
+│  │  ├─ site.js                # Datos institucionales del sitio
 │  │  └─ icons.js               # Íconos SVG del sitio
-│  ├─ routes/public.js          # Rutas públicas (home, categoría, buscar)
+│  ├─ routes/public.js          # Rutas públicas (inicio, categoría, producto, buscar)
 │  ├─ public/
+│  │  ├─ favicon.ico            # Ícono multi-tamaño para la pestaña
 │  │  ├─ css/                   # CSS generado por Tailwind (no se versiona)
-│  │  ├─ img/                   # Logo, favicon e ilustración
+│  │  ├─ img/                   # Logo, favicons PNG e ilustración
 │  │  └─ js/vendor/             # Alpine.js servido localmente
 │  ├─ generated/prisma/         # Cliente generado (no se versiona)
 │  └─ views/
 │     ├─ layouts/main.ejs       # HTML general de todas las páginas
-│     ├─ partials/              # Header, footer, logo, buscador, íconos...
-│     └─ pages/                 # Home, categoría, buscador, 404 y error
+│     ├─ partials/              # Header, footer, tarjetas, buscador, íconos...
+│     └─ pages/                 # Inicio, categoría, producto, buscador, 404 y error
 ├─ .env.example                 # Plantilla de variables (sin claves reales)
 ├─ .gitignore
 ├─ package.json
@@ -137,8 +190,9 @@ merlin/
 - **`prisma/migrations`**: el historial SQL. Se versiona en Git.
 - **`src`**: todo el código del servidor y las vistas.
 - **`src/config`**: configuración centralizada (variables de entorno).
-- **`src/lib`**: clientes compartidos; por ahora, el de Prisma.
-- **`src/data`**: contenido provisorio de la etapa 1 que se reemplaza en la etapa 3.
+- **`src/lib`**: clientes compartidos y funciones de formato.
+- **`src/data`**: consultas del catálogo, datos institucionales e íconos. Las categorías y
+  los productos ya no se guardan acá: viven en PostgreSQL.
 - **`src/routes`**: define qué URL responde cada página.
 - **`src/public`**: archivos estáticos que descarga el navegador.
 - **`src/generated`**: cliente de Prisma generado automáticamente. No se versiona.
@@ -194,6 +248,75 @@ Lana Merino de Prueba         precio base: $8.500 (por ovillo)
 
 La aplicación calcula `variante.priceOverride ?? producto.price`. No se guarda un precio
 duplicado, así los cambios del precio base se reflejan en todas las variantes sin excepción.
+
+## Catálogo público (etapa 3)
+
+### Rutas
+
+| Ruta | Qué muestra |
+| --- | --- |
+| `/` | Banner vigente, categorías principales y secciones destacadas. |
+| `/categoria/:slug` | Categoría o subcategoría con sus productos visibles. |
+| `/producto/:slug` | Detalle del producto, variantes, fotos y relacionados. |
+| `/buscar?q=...` | Resultados de búsqueda en productos visibles. |
+
+### Capas
+
+- `src/data/catalog.js` concentra todas las consultas a Prisma y las reglas de visibilidad.
+- `src/lib/format.js` convierte precios y modalidades de venta a texto.
+- Las rutas de `src/routes/public.js` solo piden datos y renderizan vistas.
+- Las vistas nunca hablan con Prisma directamente.
+- `src/app.js` carga las categorías del menú y el footer en un middleware, y deja las funciones
+  de formato disponibles en todas las plantillas.
+
+### Reglas de visibilidad
+
+| Caso | Comportamiento |
+| --- | --- |
+| Categoría oculta | No aparece en menú, inicio ni footer. Su URL devuelve 404. |
+| Subcategoría con padre oculto | Se considera oculta, aunque ella esté visible. |
+| Producto oculto | No aparece en categorías, búsqueda, destacados ni relacionados. Su URL devuelve 404. |
+| Producto en categoría oculta | No se muestra, aunque el producto esté visible. |
+| Variante oculta | No se lista, no se usa para el precio y su foto tampoco se muestra. |
+| Relacionado oculto | No se muestra. |
+| Sección destacada | Requiere `isActive = true` y estar dentro de `startsAt`/`endsAt`. |
+| Banner | Requiere `isActive = true` y estar dentro de `startsAt`/`endsAt`. |
+| URL directa a contenido oculto | Devuelve la página 404 existente. |
+
+`ProductImage` no tiene un campo `isVisible` propio. Por eso se muestran las fotos generales
+(`variantId = null`) y las fotos de variantes visibles. No hizo falta cambiar el esquema.
+
+### Categorías y productos
+
+- Una categoría principal muestra también los productos de sus subcategorías visibles.
+- Una subcategoría muestra solo sus propios productos.
+- Las categorías están pensadas para dos niveles, aunque el esquema permita más.
+- Si una categoría no tiene productos, se muestra un estado vacío con acceso a WhatsApp si está configurado.
+
+### Precios
+
+- En las tarjetas se muestra el precio exacto si todas las variantes visibles valen lo mismo.
+- Si hay precios distintos, se muestra **“Desde $ 8.500”**.
+- En la página de producto se listan todas las variantes visibles con su precio exacto.
+- La modalidad se muestra siempre: por unidad, por ovillo, por 100 g o por metro.
+
+### Banner y destacados
+
+- Si hay un banner vigente, reemplaza el título, el texto, la imagen y el botón del hero.
+- Si no hay banner, se usa el hero institucional de la etapa 1.
+- Cada sección destacada vigente se renderiza con sus productos visibles.
+- Una sección sin productos visibles no se renderiza.
+- La sección vencida del seed no aparece.
+
+### Buscador
+
+Busca en nombre, descripción, marca, tipo, material, medida y nombre o código de variante.
+No distingue mayúsculas de minúsculas.
+
+- Mínimo 2 caracteres y máximo 80.
+- Tope de 60 resultados, sin paginación por ahora.
+- **Limitación conocida:** PostgreSQL no ignora tildes sin la extensión `unaccent`.
+  Buscar `algodon` no encuentra `algodón`. Agregarla requeriría una migración futura.
 
 ## Configurar Neon
 
@@ -269,13 +392,42 @@ Notas:
 
 ## Cómo probar que funciona
 
-### Probar el sitio de la etapa 1
+### Probar el catálogo de la etapa 3
 
-1. Abrí <http://localhost:3001> y verificá el header, el banner, las categorías y los destacados.
-2. Probá el menú hamburguesa en una pantalla angosta.
-3. Buscá algo desde el header: debe abrir `/buscar?q=...`.
-4. Entrá a `/categoria/lanas`: debe mostrar la página provisoria.
-5. Visitá una URL inexistente: debe aparecer la página 404.
+Con el seed cargado y el servidor corriendo:
+
+| URL | Resultado esperado |
+| --- | --- |
+| `/` | Banner, 6 categorías y la sección “Novedades de prueba”. |
+| `/categoria/lanas` | La lana de la subcategoría y el chip “Lanas de invierno”. |
+| `/categoria/lanas-de-invierno` | La lana, con migas de pan hasta “Lanas y ovillos”. |
+| `/categoria/botones` | Estado vacío (con WhatsApp si está configurado). |
+| `/producto/lana-merino-de-prueba` | Variantes Rojo, Azul y Beige con $8.500 y $9.000. |
+| `/producto/aguja-circular-de-prueba` | Variantes de 4 mm y 5 mm. |
+| `/producto/cinta-de-raso-de-prueba` | Precio por metro. |
+| `/buscar?q=lana` | Encuentra la lana. |
+| `/buscar?q=AGUJA` | Encuentra la aguja sin distinguir mayúsculas. |
+| `/buscar?q=rojo` | Encuentra la lana por el nombre de su variante. |
+| `/buscar?q=zzzz` | Estado sin resultados. |
+| `/producto/no-existe` | Página 404. |
+| `/categoria/no-existe` | Página 404. |
+
+Para probar la visibilidad sin tocar el seed de forma permanente:
+
+1. Ocultá un producto (`isVisible = false`) y verificá que desaparece del inicio, su categoría
+   y la búsqueda, y que su URL devuelve 404. Restauralo.
+2. Ocultá una categoría principal: desaparece del menú y sus productos dejan de mostrarse.
+3. Ocultá una subcategoría: su URL da 404 y sus productos no aparecen en la categoría padre.
+4. Ocultá una variante: no se lista, su foto no aparece y su precio no se usa.
+5. Desactivá el banner: el inicio usa el hero de respaldo.
+6. Verificá que “Temporada vencida de prueba” nunca se renderiza.
+
+### Probar el sitio en general
+
+1. Probá el menú hamburguesa en una pantalla angosta.
+2. Buscá algo desde el header: debe abrir `/buscar?q=...`.
+3. Revisá que el botón de WhatsApp aparezca solo si `WHATSAPP_NUMBER` está configurado.
+4. Visitá una URL inexistente: debe aparecer la página 404.
 
 ### Probar la base de datos
 
@@ -292,6 +444,21 @@ Notas:
    - `RelatedProduct`: la lana y la aguja se relacionan en ambos sentidos.
    - `FeaturedSection`: una sección vigente y una vencida.
 6. Ejecutá `npm run db:seed` otra vez: los conteos deben mantenerse, sin duplicados.
+
+### Pruebas automáticas de la etapa 3
+
+Se verificó contra Neon y con el servidor real:
+
+- Las 6 categorías principales y sus 2 subcategorías se cargan desde la base.
+- La categoría padre incluye los productos de sus subcategorías.
+- Los precios heredados coinciden con el seed.
+- Búsquedas `lana`, `AGUJA`, `rojo` y `zzzz` con los resultados esperados.
+- La sección vigente aparece y la vencida no.
+- El banner vigente reemplaza el hero y el respaldo funciona al desactivarlo.
+- Producto, categoría, subcategoría, variante y banner ocultos se comportan según la tabla.
+- Las URLs de contenido oculto devuelven 404.
+- Todas las páginas tienen un solo `h1`, imágenes con `alt` y ningún desborde horizontal
+  entre 320 px y 1440 px.
 
 ### Pruebas automáticas de la etapa 2
 
@@ -350,11 +517,12 @@ antes de difundir la web.
 - **CSS generado**: `src/public/css/main.css` está en `.gitignore` y se crea con `npm run build`.
 - **Cliente generado**: `src/generated/prisma` está en `.gitignore` y se crea con
   `npm run db:generate` o durante `npm install`/`npm run build`.
-- **Contenido provisorio**: las categorías y textos de las vistas siguen en `src/data/site.js`
-  hasta la etapa 3.
+- **Base obligatoria**: desde la etapa 3 el sitio consulta Neon en cada página. No hay caché
+  todavía; con el plan gratuito y pocas visitas alcanza.
+- **Contenido**: las categorías y los productos vienen de PostgreSQL. `src/data/site.js` solo
+  guarda datos institucionales (nombre, ubicación y descripción).
 
 ## Próxima etapa
 
-Etapa 3: conectar el catálogo público a la base de datos. Las categorías, los productos,
-las variantes y las fotos del seed empezarán a reemplazar el contenido provisorio de la
-etapa 1. El panel administrativo sigue pendiente para la etapa 4.
+Etapa 4: panel administrativo para cargar y editar categorías, productos, variantes, fotos,
+destacados y banner. Hasta entonces, los datos se administran con Prisma Studio o el seed.

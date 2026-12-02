@@ -1,10 +1,18 @@
 <section class="bg-gradient-to-b from-lila-100 to-crema">
   <div class="container-page py-10 sm:py-14">
     <nav aria-label="Migas de pan" class="text-sm text-violeta-900/50">
-      <ol class="flex items-center gap-2">
+      <ol class="flex flex-wrap items-center gap-2">
         <li>
           <a href="/" class="transition hover:text-violeta-900">Inicio</a>
         </li>
+        <% if (category.parent) { %>
+        <li aria-hidden="true" class="text-violeta-300">/</li>
+        <li>
+          <a href="/categoria/<%= category.parent.slug %>" class="transition hover:text-violeta-900">
+            <%= category.parent.name %>
+          </a>
+        </li>
+        <% } %>
         <li aria-hidden="true" class="text-violeta-300">/</li>
         <li class="font-medium text-violeta-900"><%= category.name %></li>
       </ol>
@@ -18,22 +26,40 @@
         <h1 class="text-balance text-3xl font-semibold tracking-tight text-violeta-900 sm:text-4xl">
           <%= category.name %>
         </h1>
+        <% if (category.description) { %>
         <p class="mt-2 max-w-2xl text-violeta-900/60"><%= category.description %></p>
+        <% } %>
       </div>
     </div>
+
+    <% if (category.children.length > 0) { %>
+    <div class="mt-6 flex flex-wrap items-center gap-2">
+      <span class="text-xs font-semibold uppercase tracking-[0.16em] text-violeta-900/40">Subcategorías</span>
+      <% category.children.forEach((child) => { %>
+      <a
+        href="/categoria/<%= child.slug %>"
+        class="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-medium text-violeta-800 ring-1 ring-violeta-100 transition hover:bg-lila-50"
+      >
+        <%- include('../partials/icon', { name: child.icon, className: 'h-3.5 w-3.5' }) %>
+        <%= child.name %>
+      </a>
+      <% }) %>
+    </div>
+    <% } %>
   </div>
 </section>
 
 <section class="py-12 sm:py-16">
   <div class="container-page">
+    <% if (products.length === 0) { %>
     <div class="card px-6 py-12 text-center sm:px-12 sm:py-16">
       <span class="mx-auto inline-flex h-16 w-16 items-center justify-center rounded-full bg-lila-100 text-violeta-600">
-        <%- include('../partials/icon', { name: 'lanas', className: 'h-8 w-8' }) %>
+        <%- include('../partials/icon', { name: category.icon, className: 'h-8 w-8' }) %>
       </span>
-      <h2 class="mt-5 text-2xl font-semibold text-violeta-900">Sección en preparación</h2>
+      <h2 class="mt-5 text-2xl font-semibold text-violeta-900">Todavía no hay productos en esta categoría</h2>
       <p class="mx-auto mt-3 max-w-xl leading-relaxed text-violeta-900/60">
-        Estamos cargando los productos de <%= category.name.toLowerCase() %>. Muy pronto vas a poder ver
-        fotos, precios y variantes.
+        Estamos actualizando el catálogo de <%= category.name.toLowerCase() %>. Escribinos y te contamos
+        qué tenemos disponible.
       </p>
 
       <div class="mt-7 flex flex-wrap justify-center gap-3">
@@ -44,22 +70,39 @@
         </a>
         <% } %>
       </div>
-
-      <div class="mt-10 border-t border-violeta-50 pt-7">
-        <p class="text-xs font-semibold uppercase tracking-[0.16em] text-violeta-900/40">Otras categorías</p>
-        <ul class="mt-3 flex flex-wrap justify-center gap-2">
-          <% otherCategories.forEach((item) => { %>
-          <li>
-            <a
-              href="/categoria/<%= item.slug %>"
-              class="inline-block rounded-full bg-lila-50 px-3.5 py-1.5 text-xs font-medium text-violeta-800 transition hover:bg-lila-100"
-            >
-              <%= item.shortName %>
-            </a>
-          </li>
-          <% }) %>
-        </ul>
+    </div>
+    <% } else { %>
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        <p class="eyebrow">Productos</p>
+        <h2 class="mt-2 text-2xl font-semibold tracking-tight text-violeta-900">
+          <%= products.length %> <%= products.length === 1 ? 'producto' : 'productos' %>
+        </h2>
       </div>
+      <p class="text-sm text-violeta-900/45">Precios en pesos argentinos</p>
+    </div>
+
+    <div class="mt-8 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+      <% products.forEach((product) => { %>
+      <%- include('../partials/product-card', { product }) %>
+      <% }) %>
+    </div>
+    <% } %>
+
+    <div class="mt-12 border-t border-violeta-50 pt-7">
+      <p class="text-xs font-semibold uppercase tracking-[0.16em] text-violeta-900/40">Otras categorías</p>
+      <ul class="mt-3 flex flex-wrap gap-2">
+        <% otherCategories.forEach((item) => { %>
+        <li>
+          <a
+            href="/categoria/<%= item.slug %>"
+            class="inline-block rounded-full bg-lila-50 px-3.5 py-1.5 text-xs font-medium text-violeta-800 transition hover:bg-lila-100"
+          >
+            <%= item.name %>
+          </a>
+        </li>
+        <% }) %>
+      </ul>
     </div>
   </div>
 </section>

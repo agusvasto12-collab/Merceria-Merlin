@@ -1,0 +1,152 @@
+<section class="bg-gradient-to-b from-lila-100 to-crema">
+  <div class="container-page py-8 sm:py-10">
+    <nav aria-label="Migas de pan" class="text-sm text-violeta-900/50">
+      <ol class="flex flex-wrap items-center gap-2">
+        <li>
+          <a href="/" class="transition hover:text-violeta-900">Inicio</a>
+        </li>
+        <% if (product.category.parent) { %>
+        <li aria-hidden="true" class="text-violeta-300">/</li>
+        <li>
+          <a href="/categoria/<%= product.category.parent.slug %>" class="transition hover:text-violeta-900">
+            <%= product.category.parent.name %>
+          </a>
+        </li>
+        <% } %>
+        <li aria-hidden="true" class="text-violeta-300">/</li>
+        <li>
+          <a href="/categoria/<%= product.category.slug %>" class="transition hover:text-violeta-900">
+            <%= product.category.name %>
+          </a>
+        </li>
+        <li aria-hidden="true" class="text-violeta-300">/</li>
+        <li class="font-medium text-violeta-900"><%= product.name %></li>
+      </ol>
+    </nav>
+  </div>
+</section>
+
+<section class="py-8 sm:py-12">
+  <div class="container-page">
+    <div class="grid gap-8 lg:grid-cols-[1.05fr_.95fr] lg:gap-12">
+      <div>
+        <% if (product.images.length > 0) { %>
+        <div class="grid grid-cols-2 gap-3">
+          <% product.images.forEach((image, index) => { %>
+          <img
+            src="<%= image.url %>"
+            alt="<%= image.altText || product.name %>"
+            width="900"
+            height="900"
+            class="<%= index === 0 ? 'col-span-2' : '' %> aspect-square w-full rounded-2xl bg-white object-cover ring-1 ring-violeta-100"
+          />
+          <% }) %>
+        </div>
+        <% } else { %>
+        <div class="flex aspect-square items-center justify-center rounded-3xl bg-gradient-to-br from-lila-100 via-white to-malva-50 ring-1 ring-violeta-100">
+          <span class="inline-flex h-20 w-20 items-center justify-center rounded-full bg-white/80 text-violeta-300 shadow-sm">
+            <%- include('../partials/icon', { name: product.category.icon, className: 'h-10 w-10' }) %>
+          </span>
+        </div>
+        <% } %>
+      </div>
+
+      <div class="min-w-0">
+        <a
+          href="/categoria/<%= product.category.slug %>"
+          class="text-xs font-semibold uppercase tracking-[0.16em] text-malva-600 transition hover:text-malva-700"
+        >
+          <%= product.category.name %>
+        </a>
+
+        <h1 class="mt-3 text-balance text-3xl font-semibold tracking-tight text-violeta-900 sm:text-4xl">
+          <%= product.name %>
+        </h1>
+
+        <% if (product.brand) { %>
+        <p class="mt-2 text-sm text-violeta-900/55"><%= product.brand %></p>
+        <% } %>
+
+        <div class="mt-5 rounded-2xl bg-white p-5 ring-1 ring-violeta-100">
+          <p class="text-3xl font-semibold text-violeta-900"><%= formatProductPrice(product) %></p>
+          <p class="mt-1 text-sm text-violeta-900/55"><%= formatSaleMode(product.saleMode) %></p>
+          <% if (product.variants.length > 0) { %>
+          <p class="mt-2 text-xs leading-relaxed text-violeta-900/45">
+            El precio final depende de la variante elegida.
+          </p>
+          <% } %>
+        </div>
+
+        <p class="mt-6 whitespace-pre-line leading-relaxed text-violeta-900/65"><%= product.description %></p>
+
+        <% const attributes = [
+          { label: 'Tipo', value: product.productType },
+          { label: 'Material', value: product.material },
+          { label: 'Medida', value: product.sizeLabel },
+          { label: 'Peso', value: product.weightGrams ? `${product.weightGrams} g` : null },
+          { label: 'Aguja recomendada', value: product.recommendedNeedle },
+        ].filter((attribute) => attribute.value); %>
+
+        <% if (attributes.length > 0) { %>
+        <dl class="mt-6 grid gap-x-6 gap-y-3 border-t border-violeta-100 pt-5 text-sm sm:grid-cols-2">
+          <% attributes.forEach((attribute) => { %>
+          <div>
+            <dt class="text-xs font-semibold uppercase tracking-[0.12em] text-violeta-900/40"><%= attribute.label %></dt>
+            <dd class="mt-0.5 text-violeta-900/70"><%= attribute.value %></dd>
+          </div>
+          <% }) %>
+        </dl>
+        <% } %>
+
+        <% if (whatsappProductUrl) { %>
+        <a href="<%= whatsappProductUrl %>" target="_blank" rel="noopener noreferrer" class="btn btn-primary mt-7">
+          Consultar por WhatsApp
+        </a>
+        <% } %>
+      </div>
+    </div>
+
+    <% if (product.variants.length > 0) { %>
+    <div class="mt-12 border-t border-violeta-50 pt-8">
+      <p class="eyebrow">Variantes</p>
+      <h2 class="mt-2 text-2xl font-semibold tracking-tight text-violeta-900">
+        Elegí color o medida
+      </h2>
+      <ul class="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <% product.variants.forEach((variant) => { %>
+        <li class="flex items-center justify-between gap-4 rounded-2xl bg-white px-5 py-4 ring-1 ring-violeta-100">
+          <div>
+            <p class="font-medium text-violeta-900"><%= variant.name %></p>
+            <% if (variant.code) { %>
+            <p class="text-xs text-violeta-900/45">Código: <%= variant.code %></p>
+            <% } %>
+          </div>
+          <div class="text-right">
+            <p class="font-semibold text-violeta-900">
+              <%= formatPrice(variant.priceOverride ?? product.price) %>
+            </p>
+            <% if (variant.priceOverride) { %>
+            <p class="text-[11px] font-medium uppercase tracking-[0.12em] text-malva-600">Precio propio</p>
+            <% } %>
+          </div>
+        </li>
+        <% }) %>
+      </ul>
+    </div>
+    <% } %>
+
+    <% if (relatedProducts.length > 0) { %>
+    <div class="mt-12 border-t border-violeta-50 pt-8">
+      <p class="eyebrow">También te puede interesar</p>
+      <h2 class="mt-2 text-2xl font-semibold tracking-tight text-violeta-900">
+        Productos relacionados
+      </h2>
+      <div class="mt-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        <% relatedProducts.forEach((relatedProduct) => { %>
+        <%- include('../partials/product-card', { product: relatedProduct }) %>
+        <% }) %>
+      </div>
+    </div>
+    <% } %>
+  </div>
+</section>

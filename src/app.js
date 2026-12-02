@@ -7,8 +7,10 @@ import expressLayouts from 'express-ejs-layouts';
 import helmet from 'helmet';
 
 import { env } from './config/env.js';
+import { getNavigationCategories } from './data/catalog.js';
 import { icons } from './data/icons.js';
-import { categories, site } from './data/site.js';
+import { site } from './data/site.js';
+import { formatPrice, formatProductPrice, formatSaleMode } from './lib/format.js';
 import publicRoutes from './routes/public.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -58,9 +60,8 @@ app.use(
 );
 
 // Datos disponibles en todas las vistas.
-app.use((req, res, next) => {
+app.use(async (req, res, next) => {
   res.locals.site = site;
-  res.locals.categories = categories;
   res.locals.icons = icons;
   res.locals.siteUrl = env.siteUrl;
   res.locals.whatsappUrl = env.whatsappUrl;
@@ -71,6 +72,21 @@ app.use((req, res, next) => {
   res.locals.isIndexable = env.isIndexable;
   res.locals.title = site.fullName;
   res.locals.description = site.description;
+
+  // El header y el footer se dibujan en todas las páginas, incluido el 404.
+  // Si la base falla, la navegación queda vacía pero el sitio puede mostrar
+  // su página de error sin romperse.
+  try {
+    res.locals.categories = await getNavigationCategories();
+  } catch (error) {
+    console.error('[categorías] No se pudo cargar la navegación:', error.message);
+    res.locals.categories = [];
+  }
+
+  res.locals.formatPrice = formatPrice;
+  res.locals.formatSaleMode = formatSaleMode;
+  res.locals.formatProductPrice = formatProductPrice;
+
   next();
 });
 
