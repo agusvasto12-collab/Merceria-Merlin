@@ -25,7 +25,7 @@ const categoryCardSelect = {
 
 // Una categoría es pública si está visible y, cuando es subcategoría,
 // su categoría padre también está visible.
-const visibleCategoryFilter = {
+export const visibleCategoryFilter = {
   isVisible: true,
   OR: [{ parentId: null }, { parent: { is: { isVisible: true } } }],
 };
@@ -73,7 +73,7 @@ const productCardInclude = {
 };
 
 // Rango de fechas para contenido programado (banner y destacados).
-function activeNowFilter(now) {
+export function activeNowFilter(now) {
   return {
     AND: [
       { OR: [{ startsAt: null }, { startsAt: { lte: now } }] },

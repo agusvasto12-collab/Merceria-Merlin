@@ -162,6 +162,21 @@ model AdminUser {
   updatedAt DateTime @updatedAt
 }
 
+/// Sesión persistida del panel administrativo.
+///
+/// La administra express-session con el store de Prisma. En `sid` viaja el
+/// identificador que se guarda en la cookie HttpOnly; `data` contiene el
+/// estado serializado de la sesión y `expiresAt` permite limpiar las vencidas.
+/// Nunca se guardan contraseñas en esta tabla.
+model Session {
+  id        String   @id
+  sid       String   @unique
+  data      String
+  expiresAt DateTime
+
+  @@index([expiresAt])
+}
+
 /// Banner principal de la página de inicio, con publicación programable.
 model HomeBanner {
   id            Int     @id @default(autoincrement())

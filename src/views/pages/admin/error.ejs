@@ -1,0 +1,24 @@
+<%
+  const hasAdmin = typeof admin !== 'undefined' && Boolean(admin);
+%>
+
+<section class="flex flex-1 items-center justify-center px-4 py-12 sm:px-6">
+  <div class="w-full max-w-md text-center">
+    <p class="font-display text-6xl font-semibold text-malva-300"><%= status %></p>
+    <h1 class="mt-3 font-display text-2xl font-semibold tracking-tight text-violeta-900">
+      <%= heading %>
+    </h1>
+    <p class="mt-3 text-sm leading-relaxed text-violeta-900/60"><%= message %></p>
+
+    <div class="mt-7 flex flex-wrap justify-center gap-3">
+      <% if (status === 429 || (status === 403 && !hasAdmin)) { %>
+        <a href="/admin/login" class="btn btn-secondary">Volver al login</a>
+      <% } else if (status === 403 || status === 404) { %>
+        <a href="/admin" class="btn btn-primary">Ir al panel</a>
+      <% } else { %>
+        <a href="/admin" class="btn btn-primary">Volver al panel</a>
+      <% } %>
+      <a href="/" class="btn btn-secondary">Ver el sitio</a>
+    </div>
+  </div>
+</section>

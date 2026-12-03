@@ -1,0 +1,67 @@
+<%
+  const messages = typeof flashMessages !== 'undefined' && Array.isArray(flashMessages)
+    ? flashMessages
+    : [];
+
+  const tones = {
+    success: {
+      wrapper: 'bg-emerald-50 text-emerald-900 ring-emerald-200',
+      icon: 'bg-emerald-100 text-emerald-700',
+      iconName: 'check',
+    },
+    error: {
+      wrapper: 'bg-rose-50 text-rose-900 ring-rose-200',
+      icon: 'bg-rose-100 text-rose-700',
+      iconName: 'alert',
+    },
+    warning: {
+      wrapper: 'bg-amber-50 text-amber-900 ring-amber-200',
+      icon: 'bg-amber-100 text-amber-700',
+      iconName: 'alert',
+    },
+    info: {
+      wrapper: 'bg-violeta-50 text-violeta-900 ring-violeta-200',
+      icon: 'bg-violeta-100 text-violeta-700',
+      iconName: 'sparkles',
+    },
+  };
+%>
+
+<% if (messages.length > 0) { %>
+  <div class="mb-5 space-y-2" data-flash-region>
+    <% messages.forEach((flash) => { %>
+      <%
+        const type = tones[flash.type] ? flash.type : 'info';
+        const tone = tones[type];
+        const isUrgent = type === 'error' || type === 'warning';
+      %>
+      <div
+        x-data="{ visible: true }"
+        x-show="visible"
+        x-transition.opacity.duration.150ms
+        role="<%= isUrgent ? 'alert' : 'status' %>"
+        aria-live="<%= isUrgent ? 'assertive' : 'polite' %>"
+        data-flash="<%= type %>"
+        class="flex items-start gap-3 rounded-2xl px-4 py-3 text-sm ring-1 <%= tone.wrapper %>"
+      >
+        <span
+          class="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full <%= tone.icon %>"
+          aria-hidden="true"
+        >
+          <%- include('../icon', { name: tone.iconName, className: 'h-4 w-4' }) %>
+        </span>
+
+        <p class="min-w-0 flex-1 leading-relaxed"><%= flash.message %></p>
+
+        <button
+          type="button"
+          @click="visible = false"
+          class="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full opacity-60 transition hover:bg-black/5 hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current"
+          aria-label="Cerrar mensaje"
+        >
+          <%- include('../icon', { name: 'close', className: 'h-4 w-4' }) %>
+        </button>
+      </div>
+    <% }) %>
+  </div>
+<% } %>

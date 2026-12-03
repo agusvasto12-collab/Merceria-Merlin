@@ -1,0 +1,148 @@
+<%
+  const currentAdmin = typeof admin !== 'undefined' ? admin : null;
+  const firstName = currentAdmin ? currentAdmin.name.split(' ').filter(Boolean)[0] : 'Administrador';
+  const numberFormat = new Intl.NumberFormat('es-AR');
+  const formatCount = (value) => numberFormat.format(value);
+  const quickLinks = typeof adminQuickLinks !== 'undefined' ? adminQuickLinks : [];
+  const isEmpty = summary.products.total === 0 && summary.categories.total === 0;
+
+  const cards = [
+    {
+      key: 'products-visible',
+      label: 'Productos visibles',
+      value: summary.products.visible,
+      valueFormatted: formatCount(summary.products.visible),
+      icon: 'box',
+      tone: 'violeta',
+      hint:
+        summary.products.total === 0
+          ? 'Todavía no hay productos cargados.'
+          : `${formatCount(summary.products.total)} en total en el catálogo.`,
+    },
+    {
+      key: 'categories-total',
+      label: 'Categorías',
+      value: summary.categories.total,
+      valueFormatted: formatCount(summary.categories.total),
+      icon: 'tag',
+      tone: 'malva',
+      hint:
+        summary.categories.total === 0
+          ? 'Todavía no hay categorías cargadas.'
+          : `${formatCount(summary.categories.visible)} visibles en el sitio.`,
+    },
+    {
+      key: 'variants-total',
+      label: 'Variantes',
+      value: summary.variants.total,
+      valueFormatted: formatCount(summary.variants.total),
+      icon: 'lanas',
+      tone: 'lila',
+      hint:
+        summary.variants.total === 0
+          ? 'Todavía no hay variantes cargadas.'
+          : `${formatCount(summary.variants.visible)} visibles en el sitio.`,
+    },
+    {
+      key: 'featured-total',
+      label: 'Secciones destacadas',
+      value: summary.featuredSections.total,
+      valueFormatted: formatCount(summary.featuredSections.total),
+      icon: 'sparkles',
+      tone: 'suave',
+      hint:
+        summary.featuredSections.total === 0
+          ? 'Todavía no hay secciones destacadas.'
+          : `${formatCount(summary.featuredSections.active)} ${
+              summary.featuredSections.active === 1 ? 'activa ahora' : 'activas ahora'
+            }.`,
+    },
+  ];
+%>
+
+<div class="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8">
+  <section>
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        <p class="eyebrow">Resumen general</p>
+        <h2 class="mt-2 font-display text-2xl font-semibold tracking-tight text-violeta-900 sm:text-3xl">
+          Hola, <%= firstName %>
+        </h2>
+        <p class="mt-2 max-w-xl text-sm leading-relaxed text-violeta-900/55">
+          Este es el estado actual del catálogo y de la portada de Merlin.
+        </p>
+      </div>
+
+      <p class="inline-flex items-center gap-2 self-start rounded-full bg-white px-3 py-1.5 text-xs font-medium text-violeta-900/55 ring-1 ring-violeta-100 sm:self-auto">
+        <span class="h-1.5 w-1.5 rounded-full bg-malva-400" aria-hidden="true"></span>
+        Datos en vivo desde Neon
+      </p>
+    </div>
+  </section>
+
+  <section aria-labelledby="resumen-titulo">
+    <div class="flex flex-col gap-1">
+      <h3 id="resumen-titulo" class="font-display text-lg font-semibold tracking-tight text-violeta-900">
+        Tu catálogo en números
+      </h3>
+      <p class="text-sm text-violeta-900/50">
+        Los productos visibles respetan las mismas reglas que el sitio público.
+      </p>
+    </div>
+
+    <div class="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <% cards.forEach((card) => { %>
+        <%- include('../../partials/admin/stat-card', { card }) %>
+      <% }) %>
+    </div>
+  </section>
+
+  <% if (isEmpty) { %>
+    <section class="card border border-dashed border-violeta-200 bg-white/70 p-6 sm:p-8">
+      <div class="flex flex-col gap-5 sm:flex-row sm:items-center">
+        <span
+          class="inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-malva-50 text-malva-600 ring-1 ring-malva-100"
+          aria-hidden="true"
+        >
+          <%- include('../../partials/icon', { name: 'sparkles', className: 'h-7 w-7' }) %>
+        </span>
+        <div class="min-w-0 flex-1">
+          <h3 class="font-display text-xl font-semibold tracking-tight text-violeta-900">
+            Tu catálogo todavía está vacío
+          </h3>
+          <p class="mt-1 text-sm leading-relaxed text-violeta-900/55">
+            Ya podés crear categorías y subcategorías. La carga de productos se habilita en
+            el próximo subpaso.
+          </p>
+        </div>
+        <a href="/admin/categorias/nueva" class="btn btn-secondary shrink-0 self-start sm:self-auto">
+          Crear categoría
+        </a>
+      </div>
+    </section>
+  <% } %>
+
+  <section aria-labelledby="accesos-titulo">
+    <div class="flex flex-col gap-1">
+      <h3 id="accesos-titulo" class="font-display text-lg font-semibold tracking-tight text-violeta-900">
+        Accesos rápidos
+      </h3>
+      <p class="text-sm text-violeta-900/50">
+        Categorías ya está disponible desde el menú. Las demás secciones se habilitan en
+        los próximos pasos.
+      </p>
+    </div>
+
+    <div class="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <% quickLinks.forEach((link) => { %>
+        <%- include('../../partials/admin/quick-link', { link }) %>
+      <% }) %>
+    </div>
+  </section>
+
+  <p class="rounded-2xl bg-lila-50 px-4 py-3 text-xs leading-relaxed text-violeta-900/50 ring-1 ring-violeta-100/60">
+    Los conteos se actualizan cada vez que abrís el panel. La pantalla de categorías ya
+    está disponible; las de productos, banner y destacados todavía no forman parte de
+    esta etapa.
+  </p>
+</div>

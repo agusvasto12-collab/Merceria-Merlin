@@ -2,9 +2,9 @@
 
 Sitio web del catálogo digital de Merlin, mercería y lanera de Castelar, Buenos Aires.
 
-> **Estado:** etapa 3 de 8 — catálogo público conectado a Neon.
-> Las categorías, los productos, el buscador, los destacados y el banner ya se leen de la
-> base de datos. Tampoco existe todavía el panel administrativo.
+> **Estado:** etapa 4 de 8 — panel administrativo (paso 3 de 8).
+> El dashboard ya está disponible con datos reales de Neon, menú lateral responsive y
+> accesos rápidos a las secciones que se habilitan en los próximos pasos.
 
 ## Qué incluye el proyecto
 
@@ -53,6 +53,7 @@ Sitio web del catálogo digital de Merlin, mercería y lanera de Castelar, Bueno
 | Alpine.js | 3 (servido localmente) |
 | PostgreSQL | Neon |
 | Prisma ORM | 7.10 |
+| Sesiones | `express-session` + store de Prisma |
 | Cloudinary | Etapa 5 |
 
 ## Requisitos
@@ -139,6 +140,8 @@ No hace falta abrir puertos en el router ni usar la IP pública.
 | `npm run db:deploy` | Aplica las migraciones existentes (también en producción). |
 | `npm run db:seed` | Carga los datos ficticios de demostración. |
 | `npm run db:studio` | Abre Prisma Studio para ver y editar los datos. |
+| `npm run admin:create` | Crea la única cuenta administradora (interactivo). |
+| `npm run admin:password` | Cambia la contraseña del administrador y cierra sus sesiones. |
 
 ## Estructura del proyecto
 
@@ -163,10 +166,13 @@ merlin/
 │  │  ├─ prisma.js              # Cliente único de Prisma + Neon
 │  │  └─ format.js              # Precios, modalidades y rangos
 │  ├─ data/
+│  │  ├─ admin/                 # Navegación y conteos del panel
 │  │  ├─ catalog.js             # Consultas públicas y reglas de visibilidad
 │  │  ├─ site.js                # Datos institucionales del sitio
 │  │  └─ icons.js               # Íconos SVG del sitio
-│  ├─ routes/public.js          # Rutas públicas (inicio, categoría, producto, buscar)
+│  ├─ routes/
+│  │  ├─ admin/                 # Login, dashboard y secciones del panel
+│  │  └─ public.js              # Rutas públicas (inicio, categoría, producto, buscar)
 │  ├─ public/
 │  │  ├─ favicon.ico            # Ícono multi-tamaño para la pestaña
 │  │  ├─ css/                   # CSS generado por Tailwind (no se versiona)
@@ -174,9 +180,9 @@ merlin/
 │  │  └─ js/vendor/             # Alpine.js servido localmente
 │  ├─ generated/prisma/         # Cliente generado (no se versiona)
 │  └─ views/
-│     ├─ layouts/main.ejs       # HTML general de todas las páginas
-│     ├─ partials/              # Header, footer, tarjetas, buscador, íconos...
-│     └─ pages/                 # Inicio, categoría, producto, buscador, 404 y error
+│     ├─ layouts/               # main, admin y admin-auth
+│     ├─ partials/              # Header, footer, admin, tarjetas, buscador, íconos...
+│     └─ pages/                 # Páginas públicas, del panel, 404 y error
 ├─ .env.example                 # Plantilla de variables (sin claves reales)
 ├─ .gitignore
 ├─ package.json
@@ -318,6 +324,163 @@ No distingue mayúsculas de minúsculas.
 - **Limitación conocida:** PostgreSQL no ignora tildes sin la extensión `unaccent`.
   Buscar `algodon` no encuentra `algodón`. Agregarla requeriría una migración futura.
 
+## Panel administrativo (etapa 4)
+
+El panel es privado y tiene una sola cuenta administradora. No hay login ni registro de
+clientes. Ya funcionan la autenticación, las sesiones, la protección de las rutas privadas y
+el dashboard principal. La administración del catálogo se agrega en los próximos pasos.
+
+### Tabla de sesiones
+
+La migración `20261202120000_add_session_model` agrega la tabla `Session`, que usa
+`express-session` con el store de Prisma:
+
+- `id`: identificador interno del registro.
+- `sid`: identificador de la sesión que viaja en la cookie `HttpOnly`.
+- `data`: estado de la sesión serializado.
+- `expiresAt`: vencimiento, con índice para limpiar sesiones vencidas.
+
+Es una migración aditiva: solo crea la tabla y sus índices, sin tocar los datos existentes.
+Las sesiones sobreviven reinicios del servidor y no se usa `MemoryStore`.
+
+### Rutas del panel
+
+| Ruta | Método | Para qué |
+| --- | --- | --- |
+| `/admin/login` | GET | Muestra el formulario de ingreso. |
+| `/admin/login` | POST | Valida email, contraseña y CSRF; crea la sesión. |
+| `/admin/logout` | POST | Destruye la sesión y limpia la cookie. |
+| `/admin` | GET | Dashboard con el resumen del catálogo. |
+| `/admin/productos` | GET | Sección futura de productos. |
+| `/admin/categorias` | GET | Sección futura de categorías. |
+| `/admin/banner` | GET | Sección futura del banner de portada. |
+| `/admin/destacados` | GET | Sección futura de contenido destacado. |
+
+Las cuatro secciones de catálogo y portada todavía no tienen CRUD: muestran una página
+“Próximamente” con lo que se va a poder hacer en los próximos pasos. No aceptan escrituras.
+
+### Dashboard y navegación
+
+- **Layout propio:** `layouts/admin.ejs`, separado del sitio público y del layout de login.
+- **Sidebar:** agrupado en General, Catálogo y Portada. En escritorio queda fijo; en celular
+  se abre como drawer con overlay.
+- **Cierre del menú móvil:** al tocar un enlace, tocar el overlay o presionar `Escape`. No se
+  bloquea el scroll del cuerpo y el propio menú tiene scroll si la pantalla es baja.
+- **Topbar:** página actual, identidad del administrador y botón para cerrar sesión con CSRF.
+- **Tarjetas:** productos visibles (con el total como dato secundario), categorías, variantes
+  y secciones destacadas. Los conteos se consultan a Neon en cada visita y respetan las
+  mismas reglas de visibilidad y vigencia que el sitio público.
+- **Estado vacío:** si no hay productos ni categorías, el dashboard muestra un mensaje claro
+  con un acceso a la sección futura de productos.
+- **Diseño:** paleta malva, violeta, lila y blanca; tipografías Fraunces e Inter; tarjetas
+  redondeadas y foco visible para navegación con teclado.
+
+### Seguridad aplicada
+
+- **Contraseñas:** se comparan contra el hash `scrypt` guardado en Neon. Nunca se
+  registran ni se devuelven al navegador.
+- **Sin enumeración de cuentas:** un email inexistente y una contraseña incorrecta
+  devuelven el mismo mensaje. Si el email no existe, igual se ejecuta una verificación
+  contra un hash ficticio para equiparar el tiempo de respuesta.
+- **Sesión:** `express-session` + `@quixo3/prisma-session-store`, con `HttpOnly`,
+  `SameSite=Lax`, `Path=/admin`, `Secure` en producción y 8 horas de vigencia renovable.
+  El sid se regenera al iniciar sesión para evitar fijación de sesión.
+- **CSRF:** token aleatorio por sesión, incluido como `_csrf` en cada formulario POST y
+  comparado en tiempo constante. Un token ausente o inválido devuelve `403`. Desde el
+  Paso 4, la validación se aplica a **todas** las escrituras privadas, no solo a login y
+  logout; si hay sesión iniciada, el error se muestra dentro del layout del panel.
+- **Fuerza bruta:** máximo de 10 intentos fallidos por IP cada 15 minutos en
+  `/admin/login`. Un login correcto no consume intentos.
+- **Revocación:** en cada request privada se verifica que el administrador siga existiendo
+  y activo. Si se desactiva o se borra, la sesión se destruye.
+- **Privacidad:** todo `/admin` responde con `Cache-Control: no-store` y
+  `X-Robots-Tag: noindex, nofollow`.
+- **Render:** `trust proxy` está activo y `express-session` confía en el proxy para que la
+  cookie `Secure` funcione detrás de HTTPS.
+
+### Base del CRUD (paso 4)
+
+La infraestructura compartida por las pantallas de categorías y productos ya está lista:
+
+- **Slugs:** `src/lib/slug.js` quita tildes y símbolos, limita el largo y resuelve
+  colisiones con sufijos (`-2`, `-3`, ...). También detecta el error `P2002` de Prisma
+  para reintentar si dos altas usan el mismo slug a la vez.
+- **Validaciones:** `src/data/admin/validation.js` lee textos, IDs, enteros, precios en
+  formato argentino, modalidades de venta, checkboxes y URLs de Cloudinary. Devuelve
+  `{ value, error }` y agrupa los mensajes por campo.
+- **Mensajes flash:** `src/lib/flash.js` guarda hasta ocho mensajes por sesión y los
+  consume una sola vez en la siguiente petición. El layout administrativo ya muestra
+  éxito, error, advertencia e información, con cierre manual.
+- **Formularios:** hay estilos compartidos para campos, ayudas, errores, tablas, badges,
+  botones de peligro y acciones, reutilizando la paleta del dashboard.
+- **CSRF:** toda escritura privada pasa por `validateCsrf`; las eliminaciones seguirán
+  usando confirmación por GET y borrado exclusivamente por POST.
+
+Las pantallas de categorías y productos se agregan en los subpasos siguientes.
+
+### Crear el administrador
+
+Con la base migrada, ejecutá:
+
+```powershell
+npm run admin:create
+```
+
+El comando pide nombre, email y contraseña (la contraseña no se muestra al escribirla).
+Reglas:
+
+- Solo permite una cuenta: si ya existe, se niega a crear otra.
+- La contraseña debe tener al menos 12 caracteres e incluir letras y números.
+- Se guarda como hash `scrypt` con sal aleatoria, nunca en texto plano.
+- No hay usuario ni contraseña por defecto, y el seed no crea administradores.
+
+En Render, ejecutá el mismo comando desde la **Shell** del servicio después de aplicar las
+migraciones. No cargues credenciales en variables de entorno.
+
+### Cambiar la contraseña
+
+```powershell
+npm run admin:password
+```
+
+Pide la contraseña nueva dos veces, la guarda como hash y borra todas las sesiones
+abiertas del panel. Es la vía prevista si se olvida la contraseña; no se puede recuperar
+desde la base.
+
+### Probar el login en local
+
+1. Aplicar las migraciones (`npm run db:deploy`) y crear el administrador
+   (`npm run admin:create`).
+2. Arrancar el sitio con `npm run dev`.
+3. Abrir `http://localhost:3001/admin`: debe redirigir a `/admin/login`.
+4. Ingresar una contraseña incorrecta: el mensaje es genérico y no revela si el email
+   existe.
+5. Ingresar las credenciales correctas: se abre el dashboard en `/admin`.
+6. En DevTools → Application → Cookies, comprobar `merlin.sid` con `HttpOnly`, `SameSite=Lax`
+   y `Path=/admin`.
+7. Cerrar sesión: vuelve al login y `/admin` redirige otra vez.
+8. Reiniciar el servidor sin cerrar sesión: la sesión sigue activa porque vive en Neon.
+9. Borrar el campo `_csrf` del formulario o cambiarlo: el POST responde `403`.
+10. Fallar el login 10 veces: la siguiente respuesta es `429`. El contador se reinicia al
+    reiniciar el servidor.
+
+### Probar el dashboard
+
+Con el administrador creado y la sesión iniciada:
+
+1. Verificá que las cuatro tarjetas muestren los conteos reales de Neon.
+2. Compará “Productos visibles” con el catálogo público: debe respetar categorías y
+   productos ocultos.
+3. Abrí Productos, Categorías, Banner y Contenido destacado desde el sidebar o desde los
+   accesos rápidos. Cada una debe mostrar “Próximamente” y mantener el ítem activo.
+4. En una pantalla angosta, abrí el menú con la hamburguesa y comprobá que:
+   - se cierra al tocar un enlace;
+   - se cierra al tocar el fondo oscuro o presionar `Escape`;
+   - el menú se puede desplazar si no entra completo;
+   - la página vuelve a desplazarse normalmente después de cerrarlo.
+5. Visitá `/admin/no-existe`: el 404 debe mostrarse dentro del panel, con el sidebar visible.
+6. Cerrá sesión desde el topbar y confirmá que `/admin` vuelve a redirigir al login.
+
 ## Configurar Neon
 
 1. Entrar a <https://neon.tech> y crear un proyecto, por ejemplo `merlin`.
@@ -378,8 +541,7 @@ El archivo `.env` no se sube a GitHub. En Render se cargan desde el panel del se
 | `DATABASE_URL` | Cadena pooled de Neon usada por el sitio. | Activa |
 | `DIRECT_URL` | Cadena directa de Neon usada por las migraciones. | Activa |
 | `SEED_DEMO` | `true` para permitir el seed ficticio en producción. | Solo excepcional |
-| `SESSION_SECRET` | Secreto de las sesiones del admin. | Etapa 4 |
-| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | Cuenta inicial del administrador. | Etapa 4 |
+| `SESSION_SECRET` | Firma la cookie de sesión del admin. Mínimo 32 caracteres. | Obligatoria en producción |
 | `CLOUDINARY_CLOUD_NAME` / `CLOUDINARY_API_KEY` / `CLOUDINARY_API_SECRET` | Subida de fotos. | Etapa 5 |
 
 Notas:
@@ -389,6 +551,11 @@ Notas:
 - Mientras `SITE_INDEXABLE=false`, todas las páginas llevan `noindex`.
 - El seed ficticio está bloqueado si `NODE_ENV=production`, salvo que se indique
   `SEED_DEMO=true` de forma intencional.
+- Generá `SESSION_SECRET` con
+  `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`.
+  En desarrollo, si falta, se usa un valor provisorio y se muestra una advertencia.
+- El administrador se crea por consola con `npm run admin:create`; no se cargan
+  credenciales en variables de entorno.
 
 ## Cómo probar que funciona
 
@@ -445,6 +612,22 @@ Para probar la visibilidad sin tocar el seed de forma permanente:
    - `FeaturedSection`: una sección vigente y una vencida.
 6. Ejecutá `npm run db:seed` otra vez: los conteos deben mantenerse, sin duplicados.
 
+### Pruebas automáticas del panel (paso 3)
+
+Se probó con el servidor real y un administrador temporal, eliminado al finalizar:
+
+- Login correcto y redirección al dashboard.
+- Nombre y email del administrador visibles en el panel.
+- Sidebar con Panel, Productos, Categorías, Banner y Contenido destacado.
+- Cuatro tarjetas comparadas contra conteos reales de Neon.
+- Secciones “Próximamente” con su ítem de navegación activo.
+- 404 dentro del layout administrativo.
+- Estado vacío renderizado con conteos en cero, sin escribir en la base.
+- Cierre de sesión y revocación de la cookie.
+- Cabeceras `no-store` y `noindex` conservadas.
+- Menú móvil con cierre por enlace, overlay y `Escape`, scroll propio y sin bloquear el cuerpo.
+- Base final: 0 administradores, 0 sesiones y los datos del catálogo intactos.
+
 ### Pruebas automáticas de la etapa 3
 
 Se verificó contra Neon y con el servidor real:
@@ -488,6 +671,7 @@ La migración y el seed fueron probados contra PostgreSQL real con estas comprob
    - `SITE_INDEXABLE=false` hasta el lanzamiento
    - `DATABASE_URL` (pooled de Neon)
    - `DIRECT_URL` (directa de Neon)
+   - `SESSION_SECRET` (32 caracteres o más, generado en local; nunca en el repositorio)
 5. Deploy. Render instala dependencias, genera el cliente de Prisma, compila Tailwind y arranca.
 6. Aplicar las migraciones una vez desde la **Shell** de Render:
 
@@ -495,8 +679,19 @@ La migración y el seed fueron probados contra PostgreSQL real con estas comprob
 npm run db:deploy
 ```
 
-7. En esta etapa **no** cargues el seed de demostración en producción. Los productos reales
-   se cargan desde el panel en la etapa 4.
+7. Crear la cuenta administradora desde la misma **Shell**:
+
+```bash
+npm run admin:create
+```
+
+8. El panel queda disponible en `https://tu-sitio.onrender.com/admin`. En esta etapa **no**
+   cargues el seed de demostración en producción. Las categorías y los productos reales se
+   cargan desde el panel en los pasos siguientes.
+
+Las sesiones se guardan en la tabla `Session` de Neon, así que no hace falta contratar otro
+servicio. Si Render duerme el servicio, las sesiones siguen vigentes hasta su vencimiento
+(8 horas) y la cookie `Secure` funciona gracias a la configuración del proxy.
 
 El plan gratuito de Render duerme el servicio después de 15 minutos sin visitas. La primera
 carga puede tardar entre 30 y 60 segundos. Para un negocio real conviene pasar al plan pago
@@ -524,5 +719,5 @@ antes de difundir la web.
 
 ## Próxima etapa
 
-Etapa 4: panel administrativo para cargar y editar categorías, productos, variantes, fotos,
-destacados y banner. Hasta entonces, los datos se administran con Prisma Studio o el seed.
+El Paso 4 agrega la administración de categorías y productos. Después se suman variantes,
+fotos, destacados y banner.

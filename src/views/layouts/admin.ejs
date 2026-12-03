@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full">
+  <head>
+    <%- include('../partials/admin/head') %>
+  </head>
+  <body class="min-h-full bg-lila-50 text-ink">
+    <a href="#contenido" class="skip-link">Saltar al contenido</a>
+
+    <div
+      x-data="{ sidebarOpen: false }"
+      @keydown.escape.window="sidebarOpen = false"
+      class="min-h-screen lg:flex"
+    >
+      <div
+        x-show="sidebarOpen"
+        x-cloak
+        x-transition.opacity.duration.150ms
+        @click="sidebarOpen = false"
+        class="fixed inset-0 z-40 bg-violeta-900/40 backdrop-blur-sm lg:hidden"
+        aria-hidden="true"
+      ></div>
+
+      <%- include('../partials/admin/sidebar') %>
+
+      <div class="flex min-h-screen min-w-0 flex-1 flex-col">
+        <%- include('../partials/admin/topbar') %>
+
+        <main id="contenido" class="flex flex-1 flex-col px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+          <%- include('../partials/admin/flash') %>
+          <%- body %>
+        </main>
+
+        <footer class="border-t border-violeta-100 px-4 py-4 text-center text-[11px] text-violeta-900/35">
+          Merlin Mercería &amp; Lanera · Panel administrativo
+        </footer>
+      </div>
+    </div>
+
+    <script src="/js/vendor/alpine.min.js" defer></script>
+  </body>
+</html>

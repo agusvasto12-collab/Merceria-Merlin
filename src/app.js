@@ -11,6 +11,7 @@ import { getNavigationCategories } from './data/catalog.js';
 import { icons } from './data/icons.js';
 import { site } from './data/site.js';
 import { formatPrice, formatProductPrice, formatSaleMode } from './lib/format.js';
+import adminRoutes from './routes/admin/index.js';
 import publicRoutes from './routes/public.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -33,6 +34,7 @@ const contentSecurityPolicy = {
   'font-src': ["'self'", 'https://fonts.gstatic.com'],
   'img-src': ["'self'", 'data:', 'https://res.cloudinary.com'],
   'connect-src': ["'self'"],
+  'form-action': ["'self'"],
 };
 
 // En desarrollo, esta directiva fuerza https y rompe localhost.
@@ -73,14 +75,22 @@ app.use(async (req, res, next) => {
   res.locals.title = site.fullName;
   res.locals.description = site.description;
 
-  // El header y el footer se dibujan en todas las páginas, incluido el 404.
-  // Si la base falla, la navegación queda vacía pero el sitio puede mostrar
-  // su página de error sin romperse.
-  try {
-    res.locals.categories = await getNavigationCategories();
-  } catch (error) {
-    console.error('[categorías] No se pudo cargar la navegación:', error.message);
+  // El panel administrativo no usa la navegación pública ni el header/footer.
+  // Evitamos consultar categorías en cada request de /admin.
+  const isAdminRequest = req.path === '/admin' || req.path.startsWith('/admin/');
+
+  if (isAdminRequest) {
     res.locals.categories = [];
+  } else {
+    // El header y el footer se dibujan en todas las páginas públicas, incluido
+    // el 404. Si la base falla, la navegación queda vacía pero el sitio puede
+    // mostrar su página de error sin romperse.
+    try {
+      res.locals.categories = await getNavigationCategories();
+    } catch (error) {
+      console.error('[categorías] No se pudo cargar la navegación:', error.message);
+      res.locals.categories = [];
+    }
   }
 
   res.locals.formatPrice = formatPrice;
@@ -89,6 +99,9 @@ app.use(async (req, res, next) => {
 
   next();
 });
+
+// Panel administrativo: sesión, CSRF y rutas privadas.
+app.use('/admin', adminRoutes);
 
 app.use('/', publicRoutes);
 

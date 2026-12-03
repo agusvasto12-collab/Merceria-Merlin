@@ -1,0 +1,200 @@
+<div class="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6">
+  <nav aria-label="Miga de pan" class="flex items-center gap-2 text-xs text-violeta-900/45">
+    <a
+      href="/admin"
+      class="rounded-full font-medium text-violeta-700 transition hover:text-violeta-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violeta-400"
+    >
+      Panel
+    </a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">Categorías</span>
+  </nav>
+
+  <header class="admin-page-header">
+    <div>
+      <p class="eyebrow">Catálogo</p>
+      <h1 class="mt-1 font-display text-2xl font-semibold tracking-tight text-violeta-900 sm:text-3xl">
+        Categorías
+      </h1>
+      <p class="mt-2 max-w-2xl text-sm leading-relaxed text-violeta-900/55">
+        Organizá las categorías principales y sus subcategorías. El máximo es de dos
+        niveles; las categorías ocultas y sus productos dejan de aparecer en el sitio.
+      </p>
+    </div>
+
+    <a href="/admin/categorias/nueva" class="btn btn-primary shrink-0 self-start sm:self-auto">
+      <%- include('../../../partials/icon', { name: 'plus', className: 'h-4 w-4' }) %>
+      Nueva categoría
+    </a>
+  </header>
+
+  <% if (categories.length === 0) { %>
+    <section class="card border border-dashed border-violeta-200 bg-white/70 p-6 sm:p-8">
+      <div class="flex flex-col gap-5 sm:flex-row sm:items-center">
+        <span
+          class="inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-malva-50 text-malva-600 ring-1 ring-malva-100"
+          aria-hidden="true"
+        >
+          <%- include('../../../partials/icon', { name: 'tag', className: 'h-7 w-7' }) %>
+        </span>
+        <div class="min-w-0 flex-1">
+          <h2 class="font-display text-xl font-semibold tracking-tight text-violeta-900">
+            Todavía no hay categorías
+          </h2>
+          <p class="mt-1 text-sm leading-relaxed text-violeta-900/55">
+            Creá la primera categoría principal para empezar a ordenar el catálogo. Después
+            podés agregarle subcategorías.
+          </p>
+        </div>
+        <a href="/admin/categorias/nueva" class="btn btn-primary shrink-0 self-start sm:self-auto">
+          Crear la primera
+        </a>
+      </div>
+    </section>
+  <% } else { %>
+    <div class="flex flex-wrap items-center gap-3 text-xs text-violeta-900/50">
+      <span class="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 ring-1 ring-violeta-100">
+        <span class="h-1.5 w-1.5 rounded-full bg-malva-400" aria-hidden="true"></span>
+        <%= total %> <%= total === 1 ? 'categoría en total' : 'categorías en total' %>
+      </span>
+      <span>Las subcategorías se muestran debajo de su categoría principal.</span>
+    </div>
+
+    <div class="admin-table-wrapper">
+      <table class="admin-table">
+        <caption class="sr-only">
+          Categorías y subcategorías del catálogo
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Categoría</th>
+            <th scope="col" class="w-24">Productos</th>
+            <th scope="col" class="w-32">Subcategorías</th>
+            <th scope="col" class="w-28">Estado</th>
+            <th scope="col" class="w-44 text-right">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% categories.forEach((category) => { %>
+            <tr class="<%= category.isVisible ? '' : 'bg-lila-50/40' %>">
+              <td>
+                <div class="flex items-start gap-3">
+                  <span
+                    class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-lila-100 text-violeta-700"
+                    aria-hidden="true"
+                  >
+                    <%- include('../../../partials/icon', {
+                      name: category.icon || 'lanas',
+                      className: 'h-5 w-5'
+                    }) %>
+                  </span>
+                  <div class="min-w-0">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <p class="font-semibold text-violeta-900"><%= category.name %></p>
+                      <span class="badge badge-neutral">Principal</span>
+                    </div>
+                    <p class="mt-0.5 truncate text-xs text-violeta-900/45">
+                      /categoria/<%= category.slug %>
+                    </p>
+                    <% if (category.description) { %>
+                      <p class="mt-1 max-w-md truncate text-xs text-violeta-900/50">
+                        <%= category.description %>
+                      </p>
+                    <% } %>
+                  </div>
+                </div>
+              </td>
+
+              <td>
+                <span class="badge badge-neutral">
+                  <%= category._count.products %>
+                </span>
+              </td>
+
+              <td>
+                <span class="badge <%= category.children.length > 0 ? 'badge-neutral' : 'badge-hidden' %>">
+                  <%= category.children.length %>
+                </span>
+              </td>
+
+              <td>
+                <% if (category.isVisible) { %>
+                  <span class="badge badge-visible">Visible</span>
+                <% } else { %>
+                  <span class="badge badge-hidden">Oculta</span>
+                <% } %>
+              </td>
+
+              <td>
+                <%- include('../../../partials/admin/category-row-actions', {
+                  category,
+                  csrfToken
+                }) %>
+              </td>
+            </tr>
+
+            <% category.children.forEach((child) => { %>
+              <tr class="bg-lila-50/30">
+                <td>
+                  <div class="flex items-start gap-3 pl-6 sm:pl-10">
+                    <span
+                      class="mt-1 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-white text-violeta-500 ring-1 ring-violeta-100"
+                      aria-hidden="true"
+                    >
+                      <%- include('../../../partials/icon', {
+                        name: child.icon || category.icon || 'lanas',
+                        className: 'h-4 w-4'
+                      }) %>
+                    </span>
+                    <div class="min-w-0">
+                      <div class="flex flex-wrap items-center gap-2">
+                        <p class="font-medium text-violeta-900"><%= child.name %></p>
+                        <span class="badge badge-neutral">Subcategoría</span>
+                      </div>
+                      <p class="mt-0.5 truncate text-xs text-violeta-900/45">
+                        /categoria/<%= child.slug %>
+                      </p>
+                    </div>
+                  </div>
+                </td>
+
+                <td>
+                  <span class="badge badge-neutral">
+                    <%= child._count.products %>
+                  </span>
+                </td>
+
+                <td>
+                  <span class="text-xs text-violeta-900/30" aria-label="No tiene subcategorías">—</span>
+                </td>
+
+                <td>
+                  <% if (!child.isVisible) { %>
+                    <span class="badge badge-hidden">Oculta</span>
+                  <% } else if (!category.isVisible) { %>
+                    <span class="badge badge-warning">Oculta por el padre</span>
+                  <% } else { %>
+                    <span class="badge badge-visible">Visible</span>
+                  <% } %>
+                </td>
+
+                <td>
+                  <%- include('../../../partials/admin/category-row-actions', {
+                    category: { ...child, publiclyVisible: child.publiclyVisible },
+                    csrfToken
+                  }) %>
+                </td>
+              </tr>
+            <% }) %>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="rounded-2xl bg-lila-50 px-4 py-3 text-xs leading-relaxed text-violeta-900/50 ring-1 ring-violeta-100/60">
+      Para crear una subcategoría, usá el botón <strong>+</strong> de una categoría principal.
+      Una categoría con subcategorías no puede convertirse en subcategoría, y una categoría
+      con productos no se puede eliminar.
+    </p>
+  <% } %>
+</div>

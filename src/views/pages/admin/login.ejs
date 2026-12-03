@@ -1,0 +1,108 @@
+<section class="relative flex flex-1 items-center justify-center overflow-hidden px-4 py-10 sm:px-6 sm:py-16">
+  <div
+    class="pointer-events-none absolute -left-24 top-16 h-64 w-64 rounded-full bg-malva-200/40 blur-3xl"
+    aria-hidden="true"
+  ></div>
+  <div
+    class="pointer-events-none absolute -right-24 bottom-0 h-72 w-72 rounded-full bg-violeta-200/40 blur-3xl"
+    aria-hidden="true"
+  ></div>
+
+  <div class="relative w-full max-w-md">
+    <div class="mb-7 flex flex-col items-center text-center">
+      <a
+        href="/"
+        class="rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violeta-400 focus-visible:ring-offset-2"
+        aria-label="Ir al sitio de Merlin"
+      >
+        <%- include('../../partials/logo') %>
+      </a>
+      <p class="eyebrow mt-3">Panel administrativo</p>
+      <h1 class="mt-2 font-display text-3xl font-semibold tracking-tight text-violeta-900">
+        Ingresá a Merlin
+      </h1>
+      <p class="mt-2 max-w-sm text-sm leading-relaxed text-violeta-900/60">
+        Acceso exclusivo para administrar el catálogo de la mercería.
+      </p>
+    </div>
+
+    <div class="card p-6 sm:p-8">
+      <% if (error) { %>
+        <div
+          role="alert"
+          class="mb-5 flex items-start gap-3 rounded-2xl border border-malva-200 bg-malva-50 p-3.5 text-sm text-malva-800"
+        >
+          <span class="mt-0.5 shrink-0 text-malva-600">
+            <%- include('../../partials/icon', { name: 'alert', className: 'h-5 w-5' }) %>
+          </span>
+          <p><%= error %></p>
+        </div>
+      <% } %>
+
+      <form method="post" action="/admin/login" class="space-y-4">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+
+        <div>
+          <label for="email" class="mb-1.5 block text-sm font-medium text-violeta-900">
+            Email
+          </label>
+          <div class="relative">
+            <span
+              class="pointer-events-none absolute inset-y-0 left-4 flex items-center text-violeta-400"
+              aria-hidden="true"
+            >
+              <%- include('../../partials/icon', { name: 'mail', className: 'h-4 w-4' }) %>
+            </span>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              value="<%= email %>"
+              required
+              autocomplete="username"
+              maxlength="254"
+              class="field"
+              placeholder="tu@email.com"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label for="password" class="mb-1.5 block text-sm font-medium text-violeta-900">
+            Contraseña
+          </label>
+          <div class="relative">
+            <span
+              class="pointer-events-none absolute inset-y-0 left-4 flex items-center text-violeta-400"
+              aria-hidden="true"
+            >
+              <%- include('../../partials/icon', { name: 'lock', className: 'h-4 w-4' }) %>
+            </span>
+            <input
+              id="password"
+              name="password"
+              type="password"
+              required
+              autocomplete="current-password"
+              maxlength="200"
+              class="field"
+              placeholder="Tu contraseña"
+            />
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-full">Ingresar</button>
+      </form>
+
+      <p class="mt-5 text-center text-xs text-violeta-900/50">
+        ¿No sos administrador?
+        <a href="/" class="font-medium text-violeta-700 hover:underline">Volver al sitio</a>
+      </p>
+    </div>
+
+    <p class="mt-6 flex items-center justify-center gap-1.5 text-center text-xs text-violeta-900/45">
+      <%- include('../../partials/icon', { name: 'shield', className: 'h-3.5 w-3.5' }) %>
+      <span>Acceso privado y protegido</span>
+    </p>
+  </div>
+</section>

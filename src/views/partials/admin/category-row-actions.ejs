@@ -1,0 +1,67 @@
+<%
+  const canViewOnSite = category.publiclyVisible;
+  const isMain = category.parentId === null;
+%>
+
+<div class="flex items-center justify-end gap-1">
+  <% if (canViewOnSite) { %>
+    <a
+      href="/categoria/<%= category.slug %>"
+      target="_blank"
+      rel="noopener"
+      class="icon-button"
+      title="Ver en el sitio"
+      aria-label="Ver <%= category.name %> en el sitio"
+    >
+      <%- include('../icon', { name: 'external', className: 'h-4 w-4' }) %>
+    </a>
+  <% } %>
+
+  <% if (isMain) { %>
+    <a
+      href="/admin/categorias/nueva?padre=<%= category.id %>"
+      class="icon-button"
+      title="Agregar subcategoría"
+      aria-label="Agregar una subcategoría a <%= category.name %>"
+    >
+      <%- include('../icon', { name: 'plus', className: 'h-4 w-4' }) %>
+    </a>
+  <% } %>
+
+  <a
+    href="/admin/categorias/<%= category.id %>"
+    class="icon-button"
+    title="Editar"
+    aria-label="Editar <%= category.name %>"
+  >
+    <%- include('../icon', { name: 'edit', className: 'h-4 w-4' }) %>
+  </a>
+
+  <form
+    method="post"
+    action="/admin/categorias/<%= category.id %>/visibilidad"
+    class="inline-flex"
+  >
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+    <button
+      type="submit"
+      class="icon-button"
+      title="<%= category.isVisible ? 'Ocultar' : 'Mostrar' %>"
+      aria-label="<%= category.isVisible ? 'Ocultar' : 'Mostrar' %> <%= category.name %>"
+    >
+      <%- include('../icon', {
+        name: category.isVisible ? 'eyeOff' : 'eye',
+        className: 'h-4 w-4'
+      }) %>
+    </button>
+  </form>
+
+  <a
+    href="/admin/categorias/<%= category.id %>/eliminar"
+    class="icon-button hover:bg-rose-50 hover:text-rose-700"
+    title="Eliminar"
+    aria-label="Eliminar <%= category.name %>"
+  >
+    <%- include('../icon', { name: 'trash', className: 'h-4 w-4' }) %>
+  </a>
+</div>

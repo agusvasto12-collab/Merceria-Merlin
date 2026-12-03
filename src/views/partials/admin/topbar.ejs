@@ -1,0 +1,65 @@
+<%
+  const currentAdmin = typeof admin !== 'undefined' ? admin : null;
+  const adminName = currentAdmin ? currentAdmin.name : 'Administrador';
+  const adminEmail = currentAdmin ? currentAdmin.email : '';
+  const currentPageTitle = typeof pageTitle !== 'undefined' && pageTitle ? pageTitle : 'Panel';
+  const token = typeof csrfToken !== 'undefined' ? csrfToken : '';
+  const initials = adminName
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((word) => word[0])
+    .join('')
+    .toUpperCase();
+%>
+
+<header class="sticky top-0 z-30 border-b border-violeta-100 bg-white/85 backdrop-blur-md">
+  <div class="flex h-16 items-center gap-3 px-4 sm:h-20 sm:px-6 lg:px-8">
+    <button
+      type="button"
+      @click="sidebarOpen = true"
+      :aria-expanded="sidebarOpen.toString()"
+      aria-controls="admin-sidebar"
+      class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-violeta-900 transition hover:bg-lila-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violeta-400 lg:hidden"
+      aria-label="Abrir menú"
+    >
+      <%- include('../../partials/icon', { name: 'menu', className: 'h-5 w-5' }) %>
+    </button>
+
+    <div class="min-w-0 flex-1">
+      <p class="text-[10px] font-semibold uppercase tracking-[0.18em] text-violeta-900/40">
+        Panel administrativo
+      </p>
+      <p class="truncate font-display text-lg font-semibold tracking-tight text-violeta-900 sm:text-xl">
+        <%= currentPageTitle %>
+      </p>
+    </div>
+
+    <a href="/" class="btn btn-secondary hidden px-4 py-2 sm:inline-flex">Ver sitio</a>
+
+    <div class="hidden items-center gap-3 border-l border-violeta-100 pl-4 md:flex">
+      <span
+        class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-violeta-100 text-sm font-semibold text-violeta-700"
+        aria-hidden="true"
+      >
+        <%= initials %>
+      </span>
+      <div class="hidden min-w-0 md:block">
+        <p class="max-w-[12rem] truncate text-sm font-semibold text-violeta-900"><%= adminName %></p>
+        <p class="hidden max-w-[12rem] truncate text-xs text-violeta-900/50 lg:block"><%= adminEmail %></p>
+      </div>
+    </div>
+
+    <form method="post" action="/admin/logout" class="shrink-0">
+      <input type="hidden" name="_csrf" value="<%= token %>" />
+      <button
+        type="submit"
+        class="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-2 text-sm font-semibold text-violeta-800 ring-1 ring-violeta-200 transition hover:bg-lila-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violeta-400 focus-visible:ring-offset-2"
+      >
+        <%- include('../../partials/icon', { name: 'logout', className: 'h-4 w-4' }) %>
+        <span class="hidden sm:inline">Salir</span>
+        <span class="sr-only sm:hidden">Cerrar sesión</span>
+      </button>
+    </form>
+  </div>
+</header>

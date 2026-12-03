@@ -1,0 +1,112 @@
+<%
+  const navigation = typeof adminNavigation !== 'undefined' ? adminNavigation : [];
+  const currentSection = typeof activeSection !== 'undefined' ? activeSection : '';
+  const currentAdmin = typeof admin !== 'undefined' ? admin : null;
+  const adminName = currentAdmin ? currentAdmin.name : 'Administrador';
+  const adminEmail = currentAdmin ? currentAdmin.email : '';
+  const initials = adminName
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((word) => word[0])
+    .join('')
+    .toUpperCase();
+  const groups = ['General', 'Catálogo', 'Portada'];
+%>
+
+<aside
+  id="admin-sidebar"
+  class="fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] -translate-x-full flex-col border-r border-violeta-100 bg-white shadow-2xl shadow-violeta-900/10 transition-transform duration-200 ease-out lg:sticky lg:inset-y-auto lg:top-0 lg:h-screen lg:w-72 lg:max-w-none lg:translate-x-0 lg:shadow-none"
+  :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
+  aria-label="Navegación del panel"
+>
+  <div class="flex h-20 shrink-0 items-center justify-between gap-3 border-b border-violeta-100 px-5">
+    <a
+      href="/admin"
+      @click="sidebarOpen = false"
+      class="flex min-w-0 items-center gap-3 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violeta-400"
+    >
+      <img
+        src="/img/LOGO%20MERLIN.png.png"
+        alt=""
+        width="1024"
+        height="1024"
+        class="h-11 w-11 shrink-0 object-contain"
+      />
+      <span class="min-w-0">
+        <span class="block truncate font-display text-lg font-semibold leading-tight text-violeta-900">
+          Merlin
+        </span>
+        <span class="block truncate text-[10px] uppercase tracking-[0.16em] text-violeta-900/45">
+          Panel administrativo
+        </span>
+      </span>
+    </a>
+
+    <button
+      type="button"
+      @click="sidebarOpen = false"
+      class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-violeta-900/60 transition hover:bg-lila-100 hover:text-violeta-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violeta-400 lg:hidden"
+      aria-label="Cerrar menú"
+    >
+      <%- include('../../partials/icon', { name: 'close', className: 'h-5 w-5' }) %>
+    </button>
+  </div>
+
+  <nav class="flex-1 overflow-y-auto overscroll-contain px-3 py-5" aria-label="Secciones del panel">
+    <% groups.forEach((group) => { %>
+      <%
+        const items = navigation.filter((item) => item.group === group);
+        if (items.length === 0) return;
+      %>
+      <p class="px-3 pb-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-violeta-900/35">
+        <%= group %>
+      </p>
+      <div class="mb-5 space-y-1">
+        <% items.forEach((item) => { %>
+          <%
+            const isActive = currentSection === item.key;
+          %>
+          <a
+            href="<%= item.href %>"
+            @click="sidebarOpen = false"
+            data-nav-section="<%= item.key %>"
+            class="admin-nav-link <%= isActive ? 'admin-nav-link-active' : '' %>"
+            <%- isActive ? 'aria-current="page"' : '' %>
+          >
+            <span class="shrink-0">
+              <%- include('../../partials/icon', { name: item.icon, className: 'h-5 w-5' }) %>
+            </span>
+            <span class="min-w-0 flex-1 truncate"><%= item.label %></span>
+            <% if (item.upcoming) { %>
+              <span class="<%= isActive ? 'admin-nav-badge-on' : 'admin-nav-badge' %>">Pronto</span>
+            <% } %>
+          </a>
+        <% }) %>
+      </div>
+    <% }) %>
+  </nav>
+
+  <div class="shrink-0 border-t border-violeta-100 p-4">
+    <div class="flex items-center gap-3 rounded-2xl bg-lila-50 p-3">
+      <span
+        class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-violeta-100 text-sm font-semibold text-violeta-700"
+        aria-hidden="true"
+      >
+        <%= initials %>
+      </span>
+      <div class="min-w-0">
+        <p class="truncate text-sm font-semibold text-violeta-900"><%= adminName %></p>
+        <p class="truncate text-xs text-violeta-900/50"><%= adminEmail %></p>
+      </div>
+    </div>
+
+    <a
+      href="/"
+      class="mt-3 flex items-center justify-between gap-3 rounded-2xl px-3 py-2.5 text-sm font-medium text-violeta-900/65 transition hover:bg-lila-100 hover:text-violeta-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violeta-400"
+    >
+      <span>Ver sitio</span>
+      <%- include('../../partials/icon', { name: 'arrow', className: 'h-4 w-4' }) %>
+    </a>
+  </div>
+</aside>
