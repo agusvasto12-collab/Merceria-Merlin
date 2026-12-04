@@ -1,0 +1,51 @@
+<div class="flex items-center justify-end gap-1">
+  <% if (product.publiclyVisible) { %>
+    <a
+      href="/producto/<%= product.slug %>"
+      target="_blank"
+      rel="noopener"
+      class="icon-button"
+      title="Ver en el sitio"
+      aria-label="Ver <%= product.name %> en el sitio"
+    >
+      <%- include('../icon', { name: 'external', className: 'h-4 w-4' }) %>
+    </a>
+  <% } %>
+
+  <a
+    href="/admin/productos/<%= product.id %>"
+    class="icon-button"
+    title="Editar"
+    aria-label="Editar <%= product.name %>"
+  >
+    <%- include('../icon', { name: 'edit', className: 'h-4 w-4' }) %>
+  </a>
+
+  <form
+    method="post"
+    action="/admin/productos/<%= product.id %>/visibilidad"
+    class="inline-flex"
+  >
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+    <button
+      type="submit"
+      class="icon-button"
+      title="<%= product.isVisible ? 'Ocultar' : 'Mostrar' %>"
+      aria-label="<%= product.isVisible ? 'Ocultar' : 'Mostrar' %> <%= product.name %>"
+    >
+      <%- include('../icon', {
+        name: product.isVisible ? 'eyeOff' : 'eye',
+        className: 'h-4 w-4'
+      }) %>
+    </button>
+  </form>
+
+  <a
+    href="/admin/productos/<%= product.id %>/eliminar"
+    class="icon-button hover:bg-rose-50 hover:text-rose-700"
+    title="Eliminar"
+    aria-label="Eliminar <%= product.name %>"
+  >
+    <%- include('../icon', { name: 'trash', className: 'h-4 w-4' }) %>
+  </a>
+</div>

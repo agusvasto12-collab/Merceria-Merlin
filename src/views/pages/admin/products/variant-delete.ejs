@@ -1,0 +1,124 @@
+<div class="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6">
+  <nav aria-label="Miga de pan" class="flex flex-wrap items-center gap-2 text-xs text-violeta-900/45">
+    <a
+      href="/admin"
+      class="rounded-full font-medium text-violeta-700 transition hover:text-violeta-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violeta-400"
+    >
+      Panel
+    </a>
+    <span aria-hidden="true">/</span>
+    <a
+      href="/admin/productos"
+      class="rounded-full font-medium text-violeta-700 transition hover:text-violeta-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violeta-400"
+    >
+      Productos
+    </a>
+    <span aria-hidden="true">/</span>
+    <a
+      href="/admin/productos/<%= product.id %>#variantes"
+      class="rounded-full font-medium text-violeta-700 transition hover:text-violeta-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violeta-400"
+    >
+      <%= product.name %>
+    </a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">Eliminar variante</span>
+  </nav>
+
+  <header>
+    <p class="eyebrow">Eliminar variante</p>
+    <h1 class="mt-1 font-display text-2xl font-semibold tracking-tight text-violeta-900 sm:text-3xl">
+      <%= variant.name %>
+    </h1>
+    <p class="mt-2 text-sm text-violeta-900/50">
+      Producto: <%= product.name %>
+      <% if (variant.code) { %> · Código: <%= variant.code %><% } %>
+    </p>
+  </header>
+
+  <section class="card overflow-hidden">
+    <div class="border-b border-rose-100 bg-rose-50 p-5 sm:p-6">
+      <div class="flex items-start gap-3">
+        <span
+          class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-rose-100 text-rose-700"
+          aria-hidden="true"
+        >
+          <%- include('../../../partials/icon', { name: 'trash', className: 'h-5 w-5' }) %>
+        </span>
+        <div>
+          <h2 class="font-display text-lg font-semibold tracking-tight text-rose-900">
+            ¿Eliminar esta variante?
+          </h2>
+          <p class="mt-1 text-sm leading-relaxed text-rose-900/75">
+            La variante se va a borrar de forma definitiva. Esta acción no se puede deshacer.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="space-y-5 p-5 sm:p-6">
+      <dl class="space-y-3 rounded-2xl bg-lila-50 p-4 text-sm">
+        <div class="flex items-center justify-between gap-3">
+          <dt class="text-violeta-900/55">Nombre</dt>
+          <dd class="text-right font-semibold text-violeta-900"><%= variant.name %></dd>
+        </div>
+        <div class="flex items-center justify-between gap-3">
+          <dt class="text-violeta-900/55">Código</dt>
+          <dd class="text-right text-violeta-900/75"><%= variant.code || 'Sin código' %></dd>
+        </div>
+        <div class="flex items-center justify-between gap-3">
+          <dt class="text-violeta-900/55">Precio</dt>
+          <dd class="text-right font-semibold text-violeta-900">
+            <%= formatPrice(variant.priceOverride ?? product.price) %>
+            <span class="block text-xs font-normal text-violeta-900/45">
+              <%= variant.priceOverride === null ? 'Hereda el precio del producto' : 'Precio propio' %>
+            </span>
+          </dd>
+        </div>
+        <div class="flex items-center justify-between gap-3">
+          <dt class="text-violeta-900/55">Visibilidad</dt>
+          <dd>
+            <% if (variant.isVisible) { %>
+              <span class="badge badge-visible">Visible</span>
+            <% } else { %>
+              <span class="badge badge-hidden">Oculto</span>
+            <% } %>
+          </dd>
+        </div>
+        <div class="flex items-center justify-between gap-3">
+          <dt class="text-violeta-900/55">Fotografías asociadas</dt>
+          <dd class="font-semibold text-violeta-900"><%= variant._count.images %></dd>
+        </div>
+      </dl>
+
+      <% if (variant._count.images > 0) { %>
+        <p class="rounded-2xl bg-amber-50 px-4 py-3 text-xs leading-relaxed text-amber-900/75 ring-1 ring-amber-100">
+          También se eliminarán <%= variant._count.images %>
+          <%= variant._count.images === 1 ? 'fotografía asociada' : 'fotografías asociadas' %>
+          a esta variante.
+        </p>
+      <% } else { %>
+        <p class="rounded-2xl bg-lila-50 px-4 py-3 text-xs leading-relaxed text-violeta-900/55 ring-1 ring-violeta-100">
+          Esta variante no tiene fotografías asociadas.
+        </p>
+      <% } %>
+
+      <form
+        method="post"
+        action="/admin/productos/<%= product.id %>/variantes/<%= variant.id %>/eliminar"
+        class="border-t border-violeta-100 pt-5"
+        data-ui-loading
+      >
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+        <div class="flex flex-wrap gap-3">
+          <button type="submit" class="btn btn-danger">
+            <%- include('../../../partials/icon', { name: 'trash', className: 'h-4 w-4' }) %>
+            Eliminar definitivamente
+          </button>
+          <a href="/admin/productos/<%= product.id %>#variantes" class="btn btn-secondary">
+            Cancelar
+          </a>
+        </div>
+      </form>
+    </div>
+  </section>
+</div>

@@ -92,8 +92,13 @@
               <% }) %>
             </ul>
             <p class="mt-2 text-xs leading-relaxed text-violeta-900/45">
-              La administración de productos se habilita en el próximo subpaso. Por ahora solo
-              se muestran los productos que dependen de esta categoría.
+              Para eliminar esta categoría, primero eliminá o reasigná sus productos desde
+              <a
+                href="/admin/productos?categoria=<%= category.id %>"
+                class="font-semibold text-violeta-700 transition hover:text-violeta-900"
+              >
+                Productos
+              </a>.
             </p>
           </div>
         <% } %>

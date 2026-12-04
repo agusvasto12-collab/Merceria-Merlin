@@ -16,7 +16,7 @@ const priceFormatter = new Intl.NumberFormat('es-AR', {
 export const SALE_MODE_LABELS = {
   UNIT: 'por unidad',
   SKEIN: 'por ovillo',
-  PER_100_GRAMS: 'por 100 g',
+  PER_100_GRAMS: 'por 100 gramos',
   PER_METER: 'por metro',
 };
 

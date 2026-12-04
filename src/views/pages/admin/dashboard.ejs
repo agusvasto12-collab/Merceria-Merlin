@@ -111,12 +111,37 @@
             Tu catálogo todavía está vacío
           </h3>
           <p class="mt-1 text-sm leading-relaxed text-violeta-900/55">
-            Ya podés crear categorías y subcategorías. La carga de productos se habilita en
-            el próximo subpaso.
+            Empezá creando una categoría o subcategoría. Después vas a poder cargar productos
+            con su precio, modalidad de venta y visibilidad.
           </p>
         </div>
         <a href="/admin/categorias/nueva" class="btn btn-secondary shrink-0 self-start sm:self-auto">
           Crear categoría
+        </a>
+      </div>
+    </section>
+  <% } %>
+
+  <% if (summary.products.total === 0 && summary.categories.total > 0) { %>
+    <section class="card border border-dashed border-violeta-200 bg-white/70 p-6 sm:p-8">
+      <div class="flex flex-col gap-5 sm:flex-row sm:items-center">
+        <span
+          class="inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-malva-50 text-malva-600 ring-1 ring-malva-100"
+          aria-hidden="true"
+        >
+          <%- include('../../partials/icon', { name: 'box', className: 'h-7 w-7' }) %>
+        </span>
+        <div class="min-w-0 flex-1">
+          <h3 class="font-display text-xl font-semibold tracking-tight text-violeta-900">
+            Las categorías ya están listas
+          </h3>
+          <p class="mt-1 text-sm leading-relaxed text-violeta-900/55">
+            Ahora podés cargar el primer producto con su precio, modalidad de venta y
+            categoría.
+          </p>
+        </div>
+        <a href="/admin/productos/nuevo" class="btn btn-primary shrink-0 self-start sm:self-auto">
+          Crear producto
         </a>
       </div>
     </section>
@@ -128,8 +153,8 @@
         Accesos rápidos
       </h3>
       <p class="text-sm text-violeta-900/50">
-        Categorías ya está disponible desde el menú. Las demás secciones se habilitan en
-        los próximos pasos.
+        Productos y Categorías ya están disponibles desde el menú. Banner y destacados se
+        habilitan en los próximos pasos.
       </p>
     </div>
 
@@ -141,8 +166,8 @@
   </section>
 
   <p class="rounded-2xl bg-lila-50 px-4 py-3 text-xs leading-relaxed text-violeta-900/50 ring-1 ring-violeta-100/60">
-    Los conteos se actualizan cada vez que abrís el panel. La pantalla de categorías ya
-    está disponible; las de productos, banner y destacados todavía no forman parte de
-    esta etapa.
+    Los conteos se actualizan cada vez que abrís el panel. Las pantallas de productos y
+    categorías ya están disponibles; banner y destacados todavía no forman parte de esta
+    etapa.
   </p>
 </div>

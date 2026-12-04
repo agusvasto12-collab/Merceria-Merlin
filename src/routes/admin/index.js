@@ -22,6 +22,8 @@ import {
 import authRoutes from './auth.js';
 import categoryRoutes from './categories.js';
 import dashboardRoutes from './dashboard.js';
+import productVariantRoutes from './product-variants.js';
+import productRoutes from './products.js';
 import sectionRoutes from './sections.js';
 
 const router = Router();
@@ -50,6 +52,8 @@ router.use(requireAdmin);
 router.use(validateCsrf);
 
 router.use(dashboardRoutes);
+router.use('/productos/:productId/variantes', productVariantRoutes);
+router.use('/productos', productRoutes);
 router.use('/categorias', categoryRoutes);
 router.use(sectionRoutes);
 

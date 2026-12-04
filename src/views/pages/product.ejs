@@ -1,3 +1,21 @@
+<%
+  const visibleVariants = Array.isArray(product.variants) ? product.variants : [];
+  const initialVariant = visibleVariants[0] ?? null;
+  const variantPickerConfig = initialVariant
+    ? {
+        basePrice: Number(product.price),
+        initialId: initialVariant.id,
+        variants: visibleVariants.map((variant) => ({
+          id: variant.id,
+          name: variant.name,
+          code: variant.code,
+          priceOverride:
+            variant.priceOverride === null ? null : Number(variant.priceOverride),
+        })),
+      }
+    : null;
+%>
+
 <section class="bg-gradient-to-b from-lila-100 to-crema">
   <div class="container-page py-8 sm:py-10">
     <nav aria-label="Migas de pan" class="text-sm text-violeta-900/50">
@@ -51,7 +69,12 @@
         <% } %>
       </div>
 
-      <div class="min-w-0">
+      <div
+        class="min-w-0"
+        <% if (initialVariant) { %>
+          x-data="variantPicker(<%= JSON.stringify(variantPickerConfig) %>)"
+        <% } %>
+      >
         <a
           href="/categoria/<%= product.category.slug %>"
           class="text-xs font-semibold uppercase tracking-[0.16em] text-malva-600 transition hover:text-malva-700"
@@ -68,14 +91,72 @@
         <% } %>
 
         <div class="mt-5 rounded-2xl bg-white p-5 ring-1 ring-violeta-100">
-          <p class="text-3xl font-semibold text-violeta-900"><%= formatProductPrice(product) %></p>
+          <p
+            class="text-3xl font-semibold text-violeta-900"
+            <% if (initialVariant) { %>x-text="formattedPrice"<% } %>
+            aria-live="polite"
+          >
+            <%= initialVariant
+              ? formatPrice(initialVariant.priceOverride ?? product.price)
+              : formatProductPrice(product) %>
+          </p>
           <p class="mt-1 text-sm text-violeta-900/55"><%= formatSaleMode(product.saleMode) %></p>
-          <% if (product.variants.length > 0) { %>
+          <% if (initialVariant) { %>
           <p class="mt-2 text-xs leading-relaxed text-violeta-900/45">
-            El precio final depende de la variante elegida.
+            El precio se actualiza según la variante elegida.
           </p>
           <% } %>
         </div>
+
+        <% if (initialVariant) { %>
+        <fieldset class="mt-5">
+          <legend class="text-sm font-semibold text-violeta-900">Elegí una variante</legend>
+          <p class="mt-1 text-xs leading-relaxed text-violeta-900/50">
+            Las opciones muestran el nombre y el código de cada variante.
+          </p>
+
+          <div class="mt-3 flex flex-wrap gap-2">
+            <% visibleVariants.forEach((variant) => { %>
+            <label class="cursor-pointer">
+              <input
+                type="radio"
+                name="variante-<%= product.id %>"
+                value="<%= variant.id %>"
+                x-model.number="selected"
+                class="peer sr-only"
+                <%= initialVariant.id === variant.id ? 'checked' : '' %>
+              />
+              <span
+                class="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-white px-4 py-2 text-sm text-violeta-900/70 ring-1 ring-violeta-200 transition hover:bg-lila-50 peer-checked:bg-violeta-700 peer-checked:text-white peer-checked:ring-violeta-700 peer-focus-visible:ring-2 peer-focus-visible:ring-violeta-400 peer-focus-visible:ring-offset-2"
+              >
+                <span class="font-medium"><%= variant.name %></span>
+                <% if (variant.code) { %>
+                <span class="text-[11px] opacity-65"><%= variant.code %></span>
+                <% } %>
+              </span>
+            </label>
+            <% }) %>
+          </div>
+
+          <noscript>
+            <ul class="mt-3 space-y-2 rounded-2xl bg-white p-4 text-sm ring-1 ring-violeta-100">
+              <% visibleVariants.forEach((variant) => { %>
+              <li class="flex items-center justify-between gap-3">
+                <span>
+                  <span class="font-medium text-violeta-900"><%= variant.name %></span>
+                  <% if (variant.code) { %>
+                  <span class="text-xs text-violeta-900/45"> · <%= variant.code %></span>
+                  <% } %>
+                </span>
+                <span class="font-semibold text-violeta-900">
+                  <%= formatPrice(variant.priceOverride ?? product.price) %>
+                </span>
+              </li>
+              <% }) %>
+            </ul>
+          </noscript>
+        </fieldset>
+        <% } %>
 
         <p class="mt-6 whitespace-pre-line leading-relaxed text-violeta-900/65"><%= product.description %></p>
 
@@ -105,35 +186,6 @@
         <% } %>
       </div>
     </div>
-
-    <% if (product.variants.length > 0) { %>
-    <div class="mt-12 border-t border-violeta-50 pt-8">
-      <p class="eyebrow">Variantes</p>
-      <h2 class="mt-2 text-2xl font-semibold tracking-tight text-violeta-900">
-        Elegí color o medida
-      </h2>
-      <ul class="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        <% product.variants.forEach((variant) => { %>
-        <li class="flex items-center justify-between gap-4 rounded-2xl bg-white px-5 py-4 ring-1 ring-violeta-100">
-          <div>
-            <p class="font-medium text-violeta-900"><%= variant.name %></p>
-            <% if (variant.code) { %>
-            <p class="text-xs text-violeta-900/45">Código: <%= variant.code %></p>
-            <% } %>
-          </div>
-          <div class="text-right">
-            <p class="font-semibold text-violeta-900">
-              <%= formatPrice(variant.priceOverride ?? product.price) %>
-            </p>
-            <% if (variant.priceOverride) { %>
-            <p class="text-[11px] font-medium uppercase tracking-[0.12em] text-malva-600">Precio propio</p>
-            <% } %>
-          </div>
-        </li>
-        <% }) %>
-      </ul>
-    </div>
-    <% } %>
 
     <% if (relatedProducts.length > 0) { %>
     <div class="mt-12 border-t border-violeta-50 pt-8">

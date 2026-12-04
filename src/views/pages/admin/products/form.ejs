@@ -1,0 +1,511 @@
+<%
+  const isEditing = Boolean(product);
+  const action = isEditing
+    ? `/admin/productos/${product.id}`
+    : '/admin/productos';
+
+  const fieldError = (key) =>
+    Array.isArray(formErrors[key]) && formErrors[key].length > 0 ? formErrors[key][0] : '';
+
+  const inputClass = (key) =>
+    `form-input${fieldError(key) ? ' form-input-invalid' : ''}`;
+  const selectClass = (key) =>
+    `form-select${fieldError(key) ? ' form-select-invalid' : ''}`;
+  const textareaClass = (key) =>
+    `form-textarea${fieldError(key) ? ' form-textarea-invalid' : ''}`;
+%>
+
+<div class="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6">
+  <nav aria-label="Miga de pan" class="flex flex-wrap items-center gap-2 text-xs text-violeta-900/45">
+    <a
+      href="/admin"
+      class="rounded-full font-medium text-violeta-700 transition hover:text-violeta-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violeta-400"
+    >
+      Panel
+    </a>
+    <span aria-hidden="true">/</span>
+    <a
+      href="/admin/productos"
+      class="rounded-full font-medium text-violeta-700 transition hover:text-violeta-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violeta-400"
+    >
+      Productos
+    </a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page"><%= isEditing ? product.name : 'Nuevo producto' %></span>
+  </nav>
+
+  <header>
+    <p class="eyebrow"><%= isEditing ? 'Edición' : 'Alta' %></p>
+    <h1 class="mt-1 font-display text-2xl font-semibold tracking-tight text-violeta-900 sm:text-3xl">
+      <%= isEditing ? `Editar ${product.name}` : 'Nuevo producto' %>
+    </h1>
+    <p class="mt-2 max-w-2xl text-sm leading-relaxed text-violeta-900/55">
+      <%= isEditing
+        ? 'Cambiá los datos básicos, la categoría, el precio o la visibilidad. El slug de la URL se conserva.'
+        : 'Cargá los datos básicos del producto. Después vas a poder editar, ocultar o eliminar el registro.' %>
+    </p>
+  </header>
+
+  <% if (noCategories) { %>
+    <section class="card border border-dashed border-violeta-200 bg-white/70 p-6 sm:p-8">
+      <div class="flex flex-col gap-5 sm:flex-row sm:items-center">
+        <span
+          class="inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-malva-50 text-malva-600 ring-1 ring-malva-100"
+          aria-hidden="true"
+        >
+          <%- include('../../../partials/icon', { name: 'tag', className: 'h-7 w-7' }) %>
+        </span>
+        <div class="min-w-0 flex-1">
+          <h2 class="font-display text-xl font-semibold tracking-tight text-violeta-900">
+            Primero necesitás una categoría
+          </h2>
+          <p class="mt-1 text-sm leading-relaxed text-violeta-900/55">
+            Cada producto pertenece a una categoría principal o a una subcategoría. Creá una
+            categoría y volvé a esta pantalla para cargar el producto.
+          </p>
+        </div>
+        <a href="/admin/categorias/nueva" class="btn btn-primary shrink-0 self-start sm:self-auto">
+          Crear categoría
+        </a>
+      </div>
+    </section>
+  <% } else { %>
+    <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
+      <form method="post" action="<%= action %>" class="card admin-form p-5 sm:p-6" novalidate>
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+
+        <%- include('../../../partials/admin/form-errors', { formErrors }) %>
+
+        <div class="form-grid">
+          <div class="form-group form-group-wide">
+            <label for="product-name" class="form-label">
+              Nombre <span class="text-malva-600" aria-hidden="true">*</span>
+            </label>
+            <input
+              id="product-name"
+              name="name"
+              type="text"
+              value="<%= values.name %>"
+              required
+              maxlength="<%= limits.name %>"
+              autocomplete="off"
+              class="<%= inputClass('name') %>"
+              <%= fieldError('name') ? 'aria-invalid="true" aria-describedby="product-name-error"' : '' %>
+            />
+            <% if (fieldError('name')) { %>
+              <p id="product-name-error" class="form-error"><%= fieldError('name') %></p>
+            <% } else { %>
+              <p class="form-hint">Es el nombre que se muestra en el catálogo público.</p>
+            <% } %>
+          </div>
+
+          <div class="form-group">
+            <label for="product-category" class="form-label">
+              Categoría <span class="text-malva-600" aria-hidden="true">*</span>
+            </label>
+            <select
+              id="product-category"
+              name="categoryId"
+              required
+              class="<%= selectClass('categoryId') %>"
+              <%= fieldError('categoryId') ? 'aria-invalid="true" aria-describedby="product-category-error"' : '' %>
+            >
+              <option value="">Elegí una categoría</option>
+              <% categoryTree.forEach((root) => { %>
+                <optgroup label="<%= root.name %><%= root.isVisible ? '' : ' (oculta)' %>">
+                  <option
+                    value="<%= root.id %>"
+                    <%= values.categoryId === String(root.id) ? 'selected' : '' %>
+                  >
+                    <%= root.name %><%= root.isVisible ? '' : ' (oculta)' %>
+                  </option>
+                  <% root.children.forEach((child) => { %>
+                    <option
+                      value="<%= child.id %>"
+                      <%= values.categoryId === String(child.id) ? 'selected' : '' %>
+                    >
+                      — <%= child.name %><%= child.isVisible ? '' : ' (oculta)' %>
+                    </option>
+                  <% }) %>
+                </optgroup>
+              <% }) %>
+            </select>
+            <% if (fieldError('categoryId')) { %>
+              <p id="product-category-error" class="form-error"><%= fieldError('categoryId') %></p>
+            <% } else { %>
+              <p class="form-hint">
+                Podés elegir una categoría principal o una subcategoría, incluso si está oculta.
+              </p>
+            <% } %>
+          </div>
+
+          <div class="form-group">
+            <label for="product-price" class="form-label">
+              Precio <span class="text-malva-600" aria-hidden="true">*</span>
+            </label>
+            <input
+              id="product-price"
+              name="price"
+              type="text"
+              inputmode="decimal"
+              value="<%= values.price %>"
+              required
+              autocomplete="off"
+              class="<%= inputClass('price') %>"
+              placeholder="8500,50"
+              <%= fieldError('price') ? 'aria-invalid="true" aria-describedby="product-price-error"' : '' %>
+            />
+            <% if (fieldError('price')) { %>
+              <p id="product-price-error" class="form-error"><%= fieldError('price') %></p>
+            <% } else { %>
+              <p class="form-hint">Acepta 8500, 8500,50 y 8.500,50. Se guarda en pesos.</p>
+            <% } %>
+          </div>
+
+          <div class="form-group">
+            <label for="product-sale-mode" class="form-label">
+              Modalidad de venta <span class="text-malva-600" aria-hidden="true">*</span>
+            </label>
+            <select
+              id="product-sale-mode"
+              name="saleMode"
+              required
+              class="<%= selectClass('saleMode') %>"
+              <%= fieldError('saleMode') ? 'aria-invalid="true" aria-describedby="product-sale-mode-error"' : '' %>
+            >
+              <option value="">Elegí una modalidad</option>
+              <% saleModeOptions.forEach((option) => { %>
+                <option
+                  value="<%= option.value %>"
+                  <%= values.saleMode === option.value ? 'selected' : '' %>
+                >
+                  <%= option.label %>
+                </option>
+              <% }) %>
+            </select>
+            <% if (fieldError('saleMode')) { %>
+              <p id="product-sale-mode-error" class="form-error"><%= fieldError('saleMode') %></p>
+            <% } else { %>
+              <p class="form-hint">El precio corresponde a la unidad elegida.</p>
+            <% } %>
+          </div>
+
+          <div class="form-group">
+            <label for="product-weight" class="form-label">
+              Peso <span class="form-label-optional">(opcional)</span>
+            </label>
+            <input
+              id="product-weight"
+              name="weightGrams"
+              type="number"
+              inputmode="numeric"
+              step="1"
+              min="1"
+              max="<%= limits.weightGrams %>"
+              value="<%= values.weightGrams %>"
+              class="<%= inputClass('weightGrams') %>"
+              <%= fieldError('weightGrams') ? 'aria-invalid="true" aria-describedby="product-weight-error"' : '' %>
+            />
+            <% if (fieldError('weightGrams')) { %>
+              <p id="product-weight-error" class="form-error"><%= fieldError('weightGrams') %></p>
+            <% } else { %>
+              <p class="form-hint">En gramos, solo si corresponde al producto.</p>
+            <% } %>
+          </div>
+
+          <div class="form-group form-group-wide">
+            <label for="product-description" class="form-label">
+              Descripción <span class="text-malva-600" aria-hidden="true">*</span>
+            </label>
+            <textarea
+              id="product-description"
+              name="description"
+              rows="5"
+              required
+              maxlength="<%= limits.description %>"
+              class="<%= textareaClass('description') %>"
+              <%= fieldError('description') ? 'aria-invalid="true" aria-describedby="product-description-error"' : '' %>
+            ><%= values.description %></textarea>
+            <% if (fieldError('description')) { %>
+              <p id="product-description-error" class="form-error"><%= fieldError('description') %></p>
+            <% } else { %>
+              <p class="form-hint">Se muestra en la página pública del producto.</p>
+            <% } %>
+          </div>
+
+          <div class="form-group">
+            <label for="product-brand" class="form-label">
+              Marca <span class="form-label-optional">(opcional)</span>
+            </label>
+            <input
+              id="product-brand"
+              name="brand"
+              type="text"
+              value="<%= values.brand %>"
+              maxlength="<%= limits.brand %>"
+              autocomplete="off"
+              class="<%= inputClass('brand') %>"
+              <%= fieldError('brand') ? 'aria-invalid="true" aria-describedby="product-brand-error"' : '' %>
+            />
+            <% if (fieldError('brand')) { %>
+              <p id="product-brand-error" class="form-error"><%= fieldError('brand') %></p>
+            <% } %>
+          </div>
+
+          <div class="form-group">
+            <label for="product-type" class="form-label">
+              Tipo de producto <span class="form-label-optional">(opcional)</span>
+            </label>
+            <input
+              id="product-type"
+              name="productType"
+              type="text"
+              value="<%= values.productType %>"
+              maxlength="<%= limits.productType %>"
+              autocomplete="off"
+              class="<%= inputClass('productType') %>"
+              placeholder="Lana, aguja circular, botón…"
+              <%= fieldError('productType') ? 'aria-invalid="true" aria-describedby="product-type-error"' : '' %>
+            />
+            <% if (fieldError('productType')) { %>
+              <p id="product-type-error" class="form-error"><%= fieldError('productType') %></p>
+            <% } %>
+          </div>
+
+          <div class="form-group">
+            <label for="product-material" class="form-label">
+              Material <span class="form-label-optional">(opcional)</span>
+            </label>
+            <input
+              id="product-material"
+              name="material"
+              type="text"
+              value="<%= values.material %>"
+              maxlength="<%= limits.material %>"
+              autocomplete="off"
+              class="<%= inputClass('material') %>"
+              placeholder="Merino, acrílico, madera…"
+              <%= fieldError('material') ? 'aria-invalid="true" aria-describedby="product-material-error"' : '' %>
+            />
+            <% if (fieldError('material')) { %>
+              <p id="product-material-error" class="form-error"><%= fieldError('material') %></p>
+            <% } %>
+          </div>
+
+          <div class="form-group">
+            <label for="product-size" class="form-label">
+              Medida <span class="form-label-optional">(opcional)</span>
+            </label>
+            <input
+              id="product-size"
+              name="sizeLabel"
+              type="text"
+              value="<%= values.sizeLabel %>"
+              maxlength="<%= limits.sizeLabel %>"
+              autocomplete="off"
+              class="<%= inputClass('sizeLabel') %>"
+              placeholder="4 mm, 2 m…"
+              <%= fieldError('sizeLabel') ? 'aria-invalid="true" aria-describedby="product-size-error"' : '' %>
+            />
+            <% if (fieldError('sizeLabel')) { %>
+              <p id="product-size-error" class="form-error"><%= fieldError('sizeLabel') %></p>
+            <% } %>
+          </div>
+
+          <div class="form-group">
+            <label for="product-needle" class="form-label">
+              Aguja recomendada <span class="form-label-optional">(opcional)</span>
+            </label>
+            <input
+              id="product-needle"
+              name="recommendedNeedle"
+              type="text"
+              value="<%= values.recommendedNeedle %>"
+              maxlength="<%= limits.recommendedNeedle %>"
+              autocomplete="off"
+              class="<%= inputClass('recommendedNeedle') %>"
+              placeholder="4 a 5 mm"
+              <%= fieldError('recommendedNeedle') ? 'aria-invalid="true" aria-describedby="product-needle-error"' : '' %>
+            />
+            <% if (fieldError('recommendedNeedle')) { %>
+              <p id="product-needle-error" class="form-error"><%= fieldError('recommendedNeedle') %></p>
+            <% } %>
+          </div>
+
+          <div class="form-group form-group-wide">
+            <label class="form-check cursor-pointer" for="product-visible">
+              <input
+                id="product-visible"
+                name="isVisible"
+                type="checkbox"
+                class="form-checkbox"
+                <%= values.isVisible ? 'checked' : '' %>
+              />
+              <span>
+                <span class="form-check-label">Visible en el catálogo público</span>
+                <span class="mt-0.5 block text-xs leading-relaxed text-violeta-900/50">
+                  Si lo ocultás, sigue apareciendo en este panel para editarlo o volver a
+                  publicarlo.
+                </span>
+              </span>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">
+            <%- include('../../../partials/icon', { name: 'save', className: 'h-4 w-4' }) %>
+            <%= isEditing ? 'Guardar cambios' : 'Crear producto' %>
+          </button>
+          <a href="/admin/productos" class="btn btn-secondary">Cancelar</a>
+        </div>
+      </form>
+
+      <aside class="flex flex-col gap-4">
+        <% if (isEditing) { %>
+          <section class="card p-5">
+            <h2 class="font-display text-base font-semibold text-violeta-900">Estado actual</h2>
+            <dl class="mt-4 space-y-3 text-sm">
+              <div class="flex items-center justify-between gap-3">
+                <dt class="text-violeta-900/55">Visibilidad</dt>
+                <dd>
+                  <% if (!product.isVisible) { %>
+                    <span class="badge badge-hidden">Oculto</span>
+                  <% } else if (!product.publiclyVisible) { %>
+                    <span class="badge badge-warning">Oculto por categoría</span>
+                  <% } else { %>
+                    <span class="badge badge-visible">Visible</span>
+                  <% } %>
+                </dd>
+              </div>
+              <div class="flex items-center justify-between gap-3">
+                <dt class="text-violeta-900/55">Categoría</dt>
+                <dd class="text-right font-medium text-violeta-900"><%= product.category.name %></dd>
+              </div>
+              <div class="flex items-center justify-between gap-3">
+                <dt class="text-violeta-900/55">Precio</dt>
+                <dd class="text-right font-medium text-violeta-900">
+                  <%= formatPrice(product.price) %>
+                  <span class="block text-xs font-normal text-violeta-900/45">
+                    <%= formatSaleMode(product.saleMode) %>
+                  </span>
+                </dd>
+              </div>
+              <div class="flex items-center justify-between gap-3">
+                <dt class="text-violeta-900/55">Variantes</dt>
+                <dd class="font-semibold text-violeta-900"><%= product._count.variants %></dd>
+              </div>
+              <div class="flex items-center justify-between gap-3">
+                <dt class="text-violeta-900/55">Fotografías</dt>
+                <dd class="font-semibold text-violeta-900"><%= product._count.images %></dd>
+              </div>
+              <div class="flex items-center justify-between gap-3">
+                <dt class="text-violeta-900/55">Relaciones</dt>
+                <dd class="font-semibold text-violeta-900">
+                  <%= product._count.relatedTo + product._count.relatedFrom %>
+                </dd>
+              </div>
+              <div class="flex items-center justify-between gap-3">
+                <dt class="text-violeta-900/55">Destacados</dt>
+                <dd class="font-semibold text-violeta-900"><%= product._count.featuredIn %></dd>
+              </div>
+            </dl>
+
+            <% if (product.publiclyVisible) { %>
+              <a
+                href="/producto/<%= product.slug %>"
+                target="_blank"
+                rel="noopener"
+                class="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-violeta-700 transition hover:text-violeta-900"
+              >
+                Ver en el sitio
+                <%- include('../../../partials/icon', { name: 'external', className: 'h-3.5 w-3.5' }) %>
+              </a>
+            <% } %>
+          </section>
+        <% } %>
+
+        <section class="card p-5">
+          <h2 class="font-display text-base font-semibold text-violeta-900">URL pública</h2>
+          <% if (isEditing) { %>
+            <p class="mt-2 break-all font-mono text-[11px] text-violeta-900/60">
+              /producto/<%= product.slug %>
+            </p>
+            <p class="mt-2 text-xs leading-relaxed text-violeta-900/50">
+              El slug no cambia aunque modifiques el nombre, para no romper enlaces.
+            </p>
+          <% } else { %>
+            <p class="mt-2 text-xs leading-relaxed text-violeta-900/50">
+              El slug se genera automáticamente a partir del nombre. Si ya existe, se agrega
+              un número para que no se repita.
+            </p>
+          <% } %>
+        </section>
+
+        <section class="card p-5">
+          <h2 class="font-display text-base font-semibold text-violeta-900">Cómo funciona</h2>
+          <ul class="mt-3 space-y-2.5 text-xs leading-relaxed text-violeta-900/55">
+            <li class="flex gap-2">
+              <span class="mt-0.5 text-malva-500" aria-hidden="true">•</span>
+              <span>El nombre, la descripción, el precio, la modalidad y la categoría son obligatorios.</span>
+            </li>
+            <li class="flex gap-2">
+              <span class="mt-0.5 text-malva-500" aria-hidden="true">•</span>
+              <span>El precio acepta formatos argentinos como 8500, 8500,50 y 8.500,50.</span>
+            </li>
+            <li class="flex gap-2">
+              <span class="mt-0.5 text-malva-500" aria-hidden="true">•</span>
+              <span>Un producto oculto sigue en el panel, pero no se muestra en el sitio.</span>
+            </li>
+            <li class="flex gap-2">
+              <span class="mt-0.5 text-malva-500" aria-hidden="true">•</span>
+              <span>Las variantes se administran desde esta ficha una vez guardado el producto.</span>
+            </li>
+            <li class="flex gap-2">
+              <span class="mt-0.5 text-malva-500" aria-hidden="true">•</span>
+              <span>Fotografías y productos relacionados se habilitan en los próximos subpasos.</span>
+            </li>
+          </ul>
+        </section>
+
+        <% if (isEditing) { %>
+          <a
+            href="/admin/productos/<%= product.id %>/eliminar"
+            class="inline-flex items-center justify-center gap-2 rounded-full bg-white px-4 py-2.5 text-xs font-semibold text-rose-700 ring-1 ring-rose-200 transition hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-300"
+          >
+            <%- include('../../../partials/icon', { name: 'trash', className: 'h-4 w-4' }) %>
+            Eliminar producto
+          </a>
+        <% } %>
+      </aside>
+    </div>
+
+    <% if (isEditing) { %>
+      <%- include('../../../partials/admin/product-variants', {
+        product,
+        variantState,
+        csrfToken
+      }) %>
+    <% } else { %>
+      <section class="card border border-dashed border-violeta-200 bg-white/70 p-5 sm:p-6">
+        <div class="flex items-start gap-3">
+          <span
+            class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-malva-50 text-malva-600 ring-1 ring-malva-100"
+            aria-hidden="true"
+          >
+            <%- include('../../../partials/icon', { name: 'box', className: 'h-5 w-5' }) %>
+          </span>
+          <div>
+            <h2 class="font-display text-lg font-semibold tracking-tight text-violeta-900">
+              Las variantes se agregan después de guardar
+            </h2>
+            <p class="mt-1 text-sm leading-relaxed text-violeta-900/55">
+              Creá el producto primero. Al guardarlo vas a volver a esta ficha para cargar
+              colores, modelos o medidas.
+            </p>
+          </div>
+        </div>
+      </section>
+    <% } %>
+  <% } %>
+</div>

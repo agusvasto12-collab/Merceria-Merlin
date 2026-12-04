@@ -94,6 +94,7 @@ export function normalizeMultiline(value) {
  *   maxLength?: number,
  *   label?: string,
  *   multiline?: boolean,
+ *   requiredMessage?: string,
  * }} [options]
  */
 export function readText(
@@ -104,13 +105,14 @@ export function readText(
     maxLength = 500,
     label = 'El campo',
     multiline = false,
+    requiredMessage = '',
   } = {},
 ) {
   const text = multiline ? normalizeMultiline(value) : normalizeLine(value);
 
   if (!text) {
     return required
-      ? { value: '', error: `${label} es obligatorio.` }
+      ? { value: '', error: requiredMessage || `${label} es obligatorio.` }
       : { value: '', error: null };
   }
 
@@ -292,18 +294,23 @@ export function toDecimalString(amount) {
 export function readEnum(
   value,
   allowed,
-  { required = true, label = 'El valor' } = {},
+  {
+    required = true,
+    label = 'El valor',
+    requiredMessage = '',
+    invalidMessage = '',
+  } = {},
 ) {
   const text = typeof value === 'string' ? value.trim() : '';
 
   if (!text) {
     return required
-      ? { value: null, error: `${label} es obligatorio.` }
+      ? { value: null, error: requiredMessage || `${label} es obligatorio.` }
       : { value: null, error: null };
   }
 
   if (!allowed.includes(text)) {
-    return { value: null, error: `${label} no es válido.` };
+    return { value: null, error: invalidMessage || `${label} no es válido.` };
   }
 
   return { value: text, error: null };

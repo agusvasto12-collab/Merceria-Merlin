@@ -259,4 +259,59 @@
   .icon-button {
     @apply inline-flex h-9 w-9 items-center justify-center rounded-full text-violeta-900/55 transition hover:bg-lila-100 hover:text-violeta-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violeta-400;
   }
+
+  /* ------------------------------------------------------- estados de carga */
+
+  .ui-spinner {
+    @apply inline-block h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-r-transparent;
+  }
+
+  [data-ui-loading-surface] {
+    transition:
+      filter 200ms ease,
+      opacity 200ms ease;
+  }
+
+  [data-ui-loading-surface].is-loading {
+    filter: blur(1.5px);
+    opacity: 0.62;
+    pointer-events: none;
+  }
+
+  .btn.is-loading,
+  .icon-button.is-loading {
+    cursor: wait;
+    opacity: 0.72;
+  }
+
+  .skeleton {
+    @apply rounded-xl bg-lila-100;
+    background-image: linear-gradient(
+      100deg,
+      transparent 20%,
+      rgba(255, 255, 255, 0.65) 50%,
+      transparent 80%
+    );
+    background-size: 220% 100%;
+    animation: ui-shimmer 1.4s ease-in-out infinite;
+  }
+
+  @keyframes ui-shimmer {
+    from {
+      background-position: 180% 0;
+    }
+    to {
+      background-position: -80% 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-ui-loading-surface] {
+      transition: none;
+    }
+
+    .skeleton {
+      animation: none;
+    }
+  }
 }

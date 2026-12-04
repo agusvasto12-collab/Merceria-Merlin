@@ -45,6 +45,21 @@ if (!sessionSecret) {
   );
 }
 
+// Cloudinary es opcional: si falta alguna credencial, la carga de fotos queda
+// deshabilitada pero el resto del sitio sigue funcionando. Nunca imprimimos los
+// valores para no filtrar el secreto en los logs.
+const cloudinaryCloudName = (process.env.CLOUDINARY_CLOUD_NAME ?? '').trim();
+const cloudinaryApiKey = (process.env.CLOUDINARY_API_KEY ?? '').trim();
+const cloudinaryApiSecret = (process.env.CLOUDINARY_API_SECRET ?? '').trim();
+const cloudinaryValues = [cloudinaryCloudName, cloudinaryApiKey, cloudinaryApiSecret];
+const cloudinaryConfigured = cloudinaryValues.every(Boolean);
+
+if (cloudinaryValues.some(Boolean) && !cloudinaryConfigured) {
+  console.warn(
+    '[config] Cloudinary incompleto: la carga de fotos quedará deshabilitada hasta completar CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY y CLOUDINARY_API_SECRET.',
+  );
+}
+
 /**
  * Configuración general leída desde variables de entorno.
  * Las claves se completan en etapas posteriores (base de datos, Cloudinary).
@@ -64,4 +79,13 @@ export const env = {
   databaseUrl: (process.env.DATABASE_URL ?? '').trim(),
   // Secreto usado por express-session. Nunca se expone al cliente.
   sessionSecret: sessionSecret || 'merlin-development-only-session-secret',
+  // Credenciales de Cloudinary. El secreto es solo para el servidor: no debe
+  // renderizarse en vistas, respuestas ni logs. `isConfigured` permite que las
+  // rutas de fotos se deshabiliten sin romper el resto de la aplicación.
+  cloudinary: {
+    cloudName: cloudinaryCloudName,
+    apiKey: cloudinaryApiKey,
+    apiSecret: cloudinaryApiSecret,
+    isConfigured: cloudinaryConfigured,
+  },
 };

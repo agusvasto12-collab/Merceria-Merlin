@@ -1,0 +1,251 @@
+<div class="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6">
+  <nav aria-label="Miga de pan" class="flex items-center gap-2 text-xs text-violeta-900/45">
+    <a
+      href="/admin"
+      class="rounded-full font-medium text-violeta-700 transition hover:text-violeta-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violeta-400"
+    >
+      Panel
+    </a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">Productos</span>
+  </nav>
+
+  <header class="admin-page-header">
+    <div>
+      <p class="eyebrow">Catálogo</p>
+      <h1 class="mt-1 font-display text-2xl font-semibold tracking-tight text-violeta-900 sm:text-3xl">
+        Productos
+      </h1>
+      <p class="mt-2 max-w-2xl text-sm leading-relaxed text-violeta-900/55">
+        Administrá los datos básicos del catálogo. Los productos ocultos siguen apareciendo
+        acá para que puedas editarlos y volver a publicarlos.
+      </p>
+    </div>
+
+    <a href="/admin/productos/nuevo" class="btn btn-primary shrink-0 self-start sm:self-auto">
+      <%- include('../../../partials/icon', { name: 'plus', className: 'h-4 w-4' }) %>
+      Nuevo producto
+    </a>
+  </header>
+
+  <form
+    method="get"
+    action="/admin/productos"
+    class="card p-4 sm:p-5"
+    role="search"
+  >
+    <div class="grid gap-4 md:grid-cols-[minmax(0,2fr)_minmax(0,1.4fr)_minmax(0,1fr)_auto] md:items-end">
+      <div class="form-group">
+        <label for="product-search" class="form-label">Buscar</label>
+        <input
+          id="product-search"
+          name="q"
+          type="search"
+          value="<%= filters.search %>"
+          maxlength="140"
+          autocomplete="off"
+          class="form-input"
+          placeholder="Nombre, marca, material o tipo"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="product-category" class="form-label">Categoría</label>
+        <select id="product-category" name="categoria" class="form-select">
+          <option value="">Todas las categorías</option>
+          <% categoryTree.forEach((root) => { %>
+            <optgroup label="<%= root.name %><%= root.isVisible ? '' : ' (oculta)' %>">
+              <option
+                value="<%= root.id %>"
+                <%= filters.categoryId === String(root.id) ? 'selected' : '' %>
+              >
+                <%= root.name %><%= root.isVisible ? '' : ' (oculta)' %>
+              </option>
+              <% root.children.forEach((child) => { %>
+                <option
+                  value="<%= child.id %>"
+                  <%= filters.categoryId === String(child.id) ? 'selected' : '' %>
+                >
+                  — <%= child.name %><%= child.isVisible ? '' : ' (oculta)' %>
+                </option>
+              <% }) %>
+            </optgroup>
+          <% }) %>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="product-visibility" class="form-label">Visibilidad</label>
+        <select id="product-visibility" name="visibilidad" class="form-select">
+          <option value="todas" <%= filters.visibility === 'todas' ? 'selected' : '' %>>
+            Todas
+          </option>
+          <option value="visibles" <%= filters.visibility === 'visibles' ? 'selected' : '' %>>
+            Visibles
+          </option>
+          <option value="ocultas" <%= filters.visibility === 'ocultas' ? 'selected' : '' %>>
+            Ocultas
+          </option>
+        </select>
+      </div>
+
+      <div class="flex flex-wrap gap-2">
+        <button type="submit" class="btn btn-primary btn-sm">
+          <%- include('../../../partials/icon', { name: 'filter', className: 'h-4 w-4' }) %>
+          Filtrar
+        </button>
+        <a href="/admin/productos" class="btn btn-secondary btn-sm">Limpiar</a>
+      </div>
+    </div>
+  </form>
+
+  <% if (total === 0) { %>
+    <section class="card border border-dashed border-violeta-200 bg-white/70 p-6 sm:p-8">
+      <div class="flex flex-col gap-5 sm:flex-row sm:items-center">
+        <span
+          class="inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-malva-50 text-malva-600 ring-1 ring-malva-100"
+          aria-hidden="true"
+        >
+          <%- include('../../../partials/icon', { name: 'box', className: 'h-7 w-7' }) %>
+        </span>
+
+        <div class="min-w-0 flex-1">
+          <% if (hasFilters) { %>
+            <h2 class="font-display text-xl font-semibold tracking-tight text-violeta-900">
+              No encontramos productos con esos filtros
+            </h2>
+            <p class="mt-1 text-sm leading-relaxed text-violeta-900/55">
+              Probá con otra búsqueda o quitá los filtros para ver el catálogo completo.
+            </p>
+          <% } else if (!hasCategories) { %>
+            <h2 class="font-display text-xl font-semibold tracking-tight text-violeta-900">
+              Primero necesitás una categoría
+            </h2>
+            <p class="mt-1 text-sm leading-relaxed text-violeta-900/55">
+              Cada producto se organiza dentro de una categoría. Creá la primera para empezar
+              a cargar el catálogo.
+            </p>
+          <% } else { %>
+            <h2 class="font-display text-xl font-semibold tracking-tight text-violeta-900">
+              Todavía no hay productos
+            </h2>
+            <p class="mt-1 text-sm leading-relaxed text-violeta-900/55">
+              Cargá el primer producto con su precio, modalidad de venta y categoría. Después
+              vas a poder editarlo u ocultarlo sin borrarlo.
+            </p>
+          <% } %>
+        </div>
+
+        <% if (hasFilters) { %>
+          <a href="/admin/productos" class="btn btn-secondary shrink-0 self-start sm:self-auto">
+            Quitar filtros
+          </a>
+        <% } else if (!hasCategories) { %>
+          <a href="/admin/categorias/nueva" class="btn btn-primary shrink-0 self-start sm:self-auto">
+            Crear categoría
+          </a>
+        <% } else { %>
+          <a href="/admin/productos/nuevo" class="btn btn-primary shrink-0 self-start sm:self-auto">
+            Crear el primero
+          </a>
+        <% } %>
+      </div>
+    </section>
+  <% } else { %>
+    <div class="flex flex-wrap items-center gap-3 text-xs text-violeta-900/50">
+      <span class="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 ring-1 ring-violeta-100">
+        <span class="h-1.5 w-1.5 rounded-full bg-malva-400" aria-hidden="true"></span>
+        <%= total %> <%= total === 1 ? 'producto en total' : 'productos en total' %>
+      </span>
+      <span>Los productos ocultos también se listan acá.</span>
+      <% if (hasFilters) { %>
+        <a
+          href="/admin/productos"
+          class="rounded-full font-semibold text-violeta-700 transition hover:text-violeta-900"
+        >
+          Quitar filtros
+        </a>
+      <% } %>
+    </div>
+
+    <div class="admin-table-wrapper">
+      <table class="admin-table">
+        <caption class="sr-only">
+          Productos del catálogo con su marca, categoría, precio y visibilidad
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Producto</th>
+            <th scope="col">Marca</th>
+            <th scope="col">Categoría</th>
+            <th scope="col">Precio</th>
+            <th scope="col">Estado</th>
+            <th scope="col" class="w-44 text-right">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% products.forEach((product) => { %>
+            <tr class="<%= product.isVisible ? '' : 'bg-lila-50/40' %>">
+              <td>
+                <div class="min-w-0">
+                  <p class="font-semibold text-violeta-900"><%= product.name %></p>
+                  <p class="mt-0.5 truncate text-xs text-violeta-900/45">
+                    /producto/<%= product.slug %>
+                  </p>
+                  <% if (product.productType || product.material) { %>
+                    <p class="mt-1 truncate text-xs text-violeta-900/50">
+                      <%= [product.productType, product.material].filter(Boolean).join(' · ') %>
+                    </p>
+                  <% } %>
+                </div>
+              </td>
+
+              <td>
+                <% if (product.brand) { %>
+                  <span class="text-violeta-900/75"><%= product.brand %></span>
+                <% } else { %>
+                  <span class="text-violeta-900/30" aria-label="Sin marca">—</span>
+                <% } %>
+              </td>
+
+              <td>
+                <p class="font-medium text-violeta-900/80"><%= product.category.name %></p>
+                <% if (product.category.parent) { %>
+                  <p class="mt-0.5 text-xs text-violeta-900/45">
+                    <%= product.category.parent.name %>
+                  </p>
+                <% } %>
+              </td>
+
+              <td>
+                <p class="font-semibold text-violeta-900"><%= formatPrice(product.price) %></p>
+                <p class="mt-0.5 text-xs text-violeta-900/45">
+                  <%= formatSaleMode(product.saleMode) %>
+                </p>
+              </td>
+
+              <td>
+                <% if (!product.isVisible) { %>
+                  <span class="badge badge-hidden">Oculto</span>
+                <% } else if (!product.publiclyVisible) { %>
+                  <span class="badge badge-warning">Oculto por categoría</span>
+                <% } else { %>
+                  <span class="badge badge-visible">Visible</span>
+                <% } %>
+              </td>
+
+              <td>
+                <%- include('../../../partials/admin/product-row-actions', {
+                  product,
+                  csrfToken
+                }) %>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+
+    <%- include('../../../partials/admin/pagination', { pagination }) %>
+  <% } %>
+</div>

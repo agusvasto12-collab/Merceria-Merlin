@@ -2,8 +2,8 @@
  * Navegación del panel administrativo.
  *
  * Una sola definición alimenta el menú lateral, los accesos rápidos del
- * dashboard y las páginas "Próximamente". Categorías ya tiene CRUD; las demás
- * secciones de catálogo y portada se habilitan en los próximos pasos.
+ * dashboard y las páginas "Próximamente". Productos y Categorías ya tienen
+ * CRUD; las secciones de portada se habilitan en los próximos pasos.
  */
 
 export const adminGroups = ['General', 'Catálogo', 'Portada'];
@@ -26,12 +26,12 @@ export const adminNavigation = [
     path: '/productos',
     icon: 'box',
     group: 'Catálogo',
-    description: 'Creá y organizá los productos que se muestran en el sitio.',
-    upcoming: true,
+    description: 'Creá, editá y organizá los productos que se muestran en el sitio.',
+    upcoming: false,
     capabilities: [
       'Crear productos con su precio, modalidad de venta y categoría.',
-      'Editar descripciones, materiales y medidas.',
-      'Ordenar variantes y fotografías.',
+      'Editar descripciones, marcas, materiales y medidas.',
+      'Buscar, filtrar y paginar el catálogo completo.',
       'Ocultar un producto sin borrarlo del catálogo.',
     ],
   },

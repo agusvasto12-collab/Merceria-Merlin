@@ -542,7 +542,7 @@ El archivo `.env` no se sube a GitHub. En Render se cargan desde el panel del se
 | `DIRECT_URL` | Cadena directa de Neon usada por las migraciones. | Activa |
 | `SEED_DEMO` | `true` para permitir el seed ficticio en producción. | Solo excepcional |
 | `SESSION_SECRET` | Firma la cookie de sesión del admin. Mínimo 32 caracteres. | Obligatoria en producción |
-| `CLOUDINARY_CLOUD_NAME` / `CLOUDINARY_API_KEY` / `CLOUDINARY_API_SECRET` | Subida de fotos. | Etapa 5 |
+| `CLOUDINARY_CLOUD_NAME` / `CLOUDINARY_API_KEY` / `CLOUDINARY_API_SECRET` | Subida directa firmada de fotos. | Opcional |
 
 Notas:
 
@@ -554,6 +554,16 @@ Notas:
 - Generá `SESSION_SECRET` con
   `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`.
   En desarrollo, si falta, se usa un valor provisorio y se muestra una advertencia.
+- **Cloudinary es opcional**: si falta alguna de las tres variables, el catálogo y el
+  panel siguen funcionando pero la carga de fotos queda deshabilitada.
+- La subida es directa y firmada por el servidor. La firma fija la carpeta
+  `merlin/productos/<id>` y los formatos `jpg`, `png`, `webp` y `avif`. El navegador
+  no puede cambiar esos valores sin invalidar la firma.
+- El límite de 8 MB se valida en el navegador para dar feedback y se vuelve a validar en
+  el servidor con el tamaño real que informa Cloudinary antes de guardar la foto. Cloudinary
+  no impone un límite de bytes por subida firmada.
+- `CLOUDINARY_API_SECRET` se usa solo en el servidor para firmar y borrar assets; nunca
+  se envía al navegador, no se renderiza en HTML ni se escribe en los logs.
 - El administrador se crea por consola con `npm run admin:create`; no se cargan
   credenciales en variables de entorno.
 
@@ -706,9 +716,10 @@ antes de difundir la web.
 - **Migraciones**: se versionan en `prisma/migrations`; `db:deploy` las aplica sin borrar datos.
 - **Seed**: crea datos ficticios y puede ejecutarse varias veces sin duplicar registros.
 - **Cloudinary**: el seed usa una imagen de demostración de Cloudinary. Las fotos reales se
-  suben en la etapa 5.
+  suben en la etapa 5 con una firma generada en el servidor.
 - **Alpine.js** se sirve desde `src/public/js/vendor/alpine.min.js` (v3.17.6, MIT).
-- **CSP**: Helmet permite Google Fonts y las imágenes de Cloudinary.
+- **CSP**: Helmet permite Google Fonts, las imágenes de Cloudinary y las subidas firmadas a
+  `https://api.cloudinary.com` desde `connect-src`.
 - **CSS generado**: `src/public/css/main.css` está en `.gitignore` y se crea con `npm run build`.
 - **Cliente generado**: `src/generated/prisma` está en `.gitignore` y se crea con
   `npm run db:generate` o durante `npm install`/`npm run build`.
