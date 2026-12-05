@@ -2,8 +2,9 @@
  * Integración con Cloudinary.
  *
  * Las fotos se suben directamente desde el navegador con una firma generada
- * acá. El servidor decide la carpeta, los formatos permitidos y el tamaño
- * máximo; el navegador no puede cambiar esos valores sin invalidar la firma.
+ * acá. El servidor decide la carpeta y los formatos permitidos; el navegador
+ * no puede cambiarlos sin invalidar la firma. El tamaño máximo se valida en el
+ * servidor con el resultado real de la subida antes de guardar el registro.
  *
  * `CLOUDINARY_API_SECRET` nunca sale de este módulo: solo se usa para calcular
  * la firma SHA-1 y para autenticar el borrado de assets. Este archivo no debe
